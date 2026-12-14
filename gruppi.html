@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lavori di gruppo · osservazione</title>
+<style>
+:root{
+  --bg:#F4F7FB; --card:#FFFFFF; --ink:#16212F; --mut:#5C6877; --rule:#CBD8E6;
+  --acc:#255F99; --acc-soft:#DEEAF6; --on:#FFFFFF;
+  --l0:#C2513D; --l1:#C98A1B; --l2:#2E7D4A; --na:#8A96A5;
+  --font:-apple-system, 'SF Pro Text', system-ui, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#10161E; --card:#18212C; --ink:#E6ECF3; --mut:#9AA8B8; --rule:#2E3F52;
+  --acc:#8CB8E6; --acc-soft:#1E2E40; --on:#10161E;
+  --l0:#E58B78; --l1:#E2B35A; --l2:#7FCB98; --na:#7B8796; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 var(--font);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px))}
+header h1{font-size:17px;margin:0 0 6px;font-weight:650}
+header h1 span{color:var(--mut);font-weight:400}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;font-size:15px;padding:7px 12px;border-radius:9px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+nav button[aria-current="true"]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+main{padding:12px max(14px,env(safe-area-inset-right,0px)) 40px max(14px,env(safe-area-inset-left,0px));max-width:1100px;margin:0 auto}
+section{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.hint{color:var(--mut);font-size:14px;margin:0 0 8px}
+label.f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+input[type=text],input[type=number],input[type=date],textarea{font:inherit;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:70px}
+.btn{font:inherit;font-size:15px;padding:9px 14px;border-radius:9px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.btn.warn{border-color:var(--l0);color:var(--l0)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.num{font-weight:650;font-variant-numeric:tabular-nums;width:44px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;min-width:42px;height:38px;border:0;border-left:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.seg button:first-child{border-left:0}
+.seg button.on[data-v="0"]{background:var(--l0);color:#fff}
+.seg button.on[data-v="1"]{background:var(--l1);color:#fff}
+.seg button.on[data-v="2"]{background:var(--l2);color:#fff}
+.seg button.on[data-v="g"]{background:var(--acc);color:var(--on)}
+.seg button.on[data-v="na"]{background:var(--na);color:#fff}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.item:last-child{border-bottom:0}
+.item .t{min-width:0;flex:1 1 260px}
+.item .t small{display:block;color:var(--mut);font-size:13px}
+.member{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:8px 0}
+.member .head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.member .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 14px;margin-top:8px}
+.member .grid .lab{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+.member input[type=text]{width:100%;margin-top:8px}
+.pub{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px}
+.pub .p{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.empty{color:var(--mut);font-style:italic}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+.dlg>div{background:var(--card);border-radius:12px;padding:16px;max-width:420px;margin:16px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:9px;font-size:14px;z-index:30}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lavori di gruppo · osservazione <span id="cl"></span></h1>
+  <nav id="tabs"></nav>
+</header>
+<main id="main"></main>
+<div id="dlg" class="dlg" hidden><div><p id="dlgt"></p><div class="row"><button class="btn warn" id="dlgok"></button><button class="btn" id="dlgno">Annulla</button></div></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const KEY='osservazione-gruppi-v1';
+const NG=4;
+const VOCI=[
+  {k:'tesi',      t:'Domanda e tesi dell’autore chiare',            d:'Conoscenze'},
+  {k:'concetti',  t:'Concetti corretti e coerenti con la Sintesi',  d:'Conoscenze · Controllo e regolazione'},
+  {k:'testo',     t:'Testo dell’autore letto e commentato',         d:'Analizzare un testo · Interpretazione'},
+  {k:'collega',   t:'Scontro con gli autori già studiati',          d:'Contestualizzare e collegare · Collega'},
+  {k:'interpreta',t:'Interpretare, commentare, confrontare',        d:'Interpretare, confrontare, argomentare · Argomenta e comunica'},
+];
+const DISP_G={k:'coinvolge', t:'Coinvolge la classe nell’attività', d:'Disposizioni (solo bilanci)'};
+const IND=[
+  {k:'part', t:'Partecipazione alla presentazione', d:'0 per nulla · 1 poco · 2 molto', na:false},
+  {k:'padr', t:'Padronanza',                        d:'Conoscenze · Interpretazione', na:true},
+  {k:'espo', t:'Esposizione',                       d:'Comunicare · Argomenta e comunica', na:true},
+  {k:'risp', t:'Risposta a domande e obiezioni',    d:'Argomenta e comunica · Controllo e regolazione', na:true},
+];
+
+let S=carica(); let tab='classe';
+function vuoto(){return {versione:1,classe:'',studenti:[],gruppo:{},sessioni:{}};}
+function carica(){try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.versione===1) return s;}catch(e){} return vuoto();}
+function salva(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Salvataggio non riuscito: esporta subito i dati');}}
+function sess(g){ if(!S.sessioni[g]) S.sessioni[g]={data:'',voci:{},coinvolge:null,membri:{},pubblico:{},note:''}; return S.sessioni[g]; }
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200);}
+function conferma(t,ok,fn){$('dlgt').textContent=t;$('dlgok').textContent=ok;$('dlg').hidden=false;
+  $('dlgok').onclick=()=>{$('dlg').hidden=true;fn();};$('dlgno').onclick=()=>$('dlg').hidden=true;}
+
+// pulsantiera: valori ammessi; na = consente «non osservato» (–)
+function seg(cur, opts, onset){
+  const w=document.createElement('span'); w.className='seg';
+  opts.forEach(o=>{const b=document.createElement('button'); b.type='button'; b.textContent=o.l; b.dataset.v=o.c||o.v;
+    if(cur===o.v) b.classList.add('on');
+    b.onclick=()=>{ onset(cur===o.v && o.v!==null ? null : o.v); };
+    w.appendChild(b);});
+  return w;
+}
+const OPT012=[{v:0,l:'0'},{v:1,l:'1'},{v:2,l:'2'}];
+const OPTNA=[{v:null,l:'–',c:'na'},{v:0,l:'0'},{v:1,l:'1'},{v:2,l:'2'}];
+
+function tabs(){
+  const t=[['classe','Classe e gruppi']].concat([...Array(NG)].map((_,i)=>['g'+(i+1),'Gruppo '+(i+1)])).concat([['dati','Esporta']]);
+  $('tabs').innerHTML='';
+  t.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-current',tab===k);
+    b.onclick=()=>{tab=k;render();window.scrollTo(0,0);};$('tabs').appendChild(b);});
+  $('cl').textContent=S.classe?('· '+S.classe):'';
+}
+function render(){ tabs(); const m=$('main'); m.innerHTML='';
+  if(tab==='classe') classe(m); else if(tab==='dati') dati(m); else gruppo(m,+tab.slice(1)); }
+
+function classe(m){
+  const a=document.createElement('section');
+  a.innerHTML=`<h2>Classe</h2><p class="hint">Solo numeri di elenco o codici, mai nomi.</p>
+  <label class="f">Classe <input id="icl" type="text" value="${esc(S.classe)}" placeholder="5D" style="width:90px"></label>
+  <label class="f">Numero di studenti <input id="in" type="number" min="1" max="40" value="${S.studenti.length||''}" style="width:80px">
+  <button class="btn" id="bgen" type="button">Crea l’elenco 1…N</button></label>
+  <label class="f" style="display:block">oppure incolla i codici, uno per riga<textarea id="icod" placeholder="1&#10;2&#10;3"></textarea></label>
+  <button class="btn" id="bcod" type="button">Usa questi codici</button>`;
+  m.appendChild(a);
+  $('icl').onchange=e=>{S.classe=e.target.value.trim();salva();tabs();};
+  $('bgen').onclick=()=>{const n=+$('in').value; if(!(n>0)) return; impostaStudenti([...Array(n)].map((_,i)=>String(i+1)));};
+  $('bcod').onclick=()=>{const c=$('icod').value.split(/\n/).map(x=>x.trim()).filter(Boolean); if(c.length) impostaStudenti(c);};
+
+  const b=document.createElement('section');
+  b.innerHTML=`<h2>Gruppi</h2><p class="hint">Tocca il gruppo di ciascuno. Chi non ha gruppo segnato risulta assente alla propria presentazione.</p>`;
+  if(!S.studenti.length){b.innerHTML+='<p class="empty">Prima crea l’elenco.</p>';m.appendChild(b);return;}
+  const tb=document.createElement('table');
+  tb.innerHTML='<thead><tr><th>N.</th><th>Gruppo</th></tr></thead>';
+  const body=document.createElement('tbody');
+  S.studenti.forEach(s=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="num">${esc(s)}</td><td></td>`;
+    tr.children[1].appendChild(seg(S.gruppo[s]??null,[1,2,3,4].map(g=>({v:g,l:'G'+g,c:'g'})),v=>{ if(v===null) delete S.gruppo[s]; else S.gruppo[s]=v; salva(); render();}));
+    body.appendChild(tr);});
+  tb.appendChild(body); b.appendChild(tb); m.appendChild(b);
+}
+function impostaStudenti(lista){
+  const fai=()=>{S.studenti=lista;salva();render();toast('Elenco di '+lista.length+' studenti');};
+  if(S.studenti.length && Object.keys(S.sessioni).length) conferma('Ci sono già annotazioni. Cambiare l’elenco non le cancella, ma quelle dei codici tolti non compariranno più.','Cambia elenco',fai); else fai();
+}
+
+function gruppo(m,g){
+  const se=sess(g);
+  const membri=S.studenti.filter(s=>S.gruppo[s]===g);
+  const top=document.createElement('section');
+  top.innerHTML=`<h2>Gruppo ${g}</h2><label class="f">Data <input id="idata" type="date" value="${esc(se.data)}"></label>`;
+  m.appendChild(top);
+  $('idata').onchange=e=>{se.data=e.target.value;salva();};
+
+  const v=document.createElement('section');
+  v.innerHTML='<h2>Il gruppo</h2><p class="hint">0 non emerso · 1 in parte · 2 pienamente. Tocca di nuovo per togliere.</p>';
+  VOCI.concat([DISP_G]).forEach(x=>{const r=document.createElement('div');r.className='item';
+    r.innerHTML=`<div class="t">${esc(x.t)}<small>${esc(x.d)}</small></div>`;
+    const cur= x.k==='coinvolge'? se.coinvolge : (se.voci[x.k]??null);
+    r.appendChild(seg(cur,OPT012,val=>{ if(x.k==='coinvolge') se.coinvolge=val; else se.voci[x.k]=val; salva(); render();}));
+    v.appendChild(r);});
+  m.appendChild(v);
+
+  const mm=document.createElement('section');
+  mm.innerHTML=`<h2>Componenti (${membri.length})</h2><p class="hint">«–» = non osservabile (per esempio, nessuna domanda ricevuta).</p>`;
+  if(!membri.length) mm.innerHTML+='<p class="empty">Nessuno studente assegnato a questo gruppo: assegnali in «Classe e gruppi».</p>';
+  membri.forEach(s=>{
+    const d=se.membri[s]||(se.membri[s]={part:null,padr:null,espo:null,risp:null,nota:''});
+    const box=document.createElement('div');box.className='member';
+    box.innerHTML=`<div class="head"><strong>N. ${esc(s)}</strong></div><div class="grid"></div>`;
+    const grid=box.querySelector('.grid');
+    IND.forEach(x=>{const c=document.createElement('div');c.innerHTML=`<span class="lab">${esc(x.t)} · ${esc(x.d)}</span>`;
+      c.appendChild(seg(d[x.k],x.na?OPTNA:OPT012,val=>{d[x.k]=val;salva();render();}));grid.appendChild(c);});
+    const nota=document.createElement('input');nota.type='text';nota.placeholder='Nota (facoltativa)';nota.value=d.nota||'';
+    nota.onchange=e=>{d.nota=e.target.value;salva();};
+    box.appendChild(nota); mm.appendChild(box);});
+  m.appendChild(mm);
+
+  const pub=document.createElement('section');
+  const altri=S.studenti.filter(s=>S.gruppo[s]!==g);
+  pub.innerHTML=`<h2>La classe durante l’attività</h2><p class="hint">Partecipazione all’attività proposta dal gruppo (disposizioni, solo bilanci). Lascia vuoto chi non hai osservato.</p>`;
+  const grid=document.createElement('div');grid.className='pub';
+  altri.forEach(s=>{const p=document.createElement('div');p.className='p';p.innerHTML=`<span class="num">N. ${esc(s)}</span>`;
+    p.appendChild(seg(se.pubblico[s]??null,OPT012,val=>{ if(val===null) delete se.pubblico[s]; else se.pubblico[s]=val; salva(); render();}));
+    grid.appendChild(p);});
+  if(!altri.length) grid.innerHTML='<p class="empty">Nessun altro studente in elenco.</p>';
+  pub.appendChild(grid); m.appendChild(pub);
+
+  const n=document.createElement('section');
+  n.innerHTML='<h2>Note sul gruppo</h2>';
+  const ta=document.createElement('textarea');ta.value=se.note||'';ta.onchange=e=>{se.note=e.target.value;salva();};
+  n.appendChild(ta); m.appendChild(n);
+}
+
+function dati(m){
+  const s=document.createElement('section');
+  s.innerHTML=`<h2>Esporta</h2>
+  <p class="hint">I dati restano solo su questo dispositivo. Esportali dopo ogni presentazione: il file .json va dato allo script di analisi.</p>
+  <div class="row"><button class="btn pri" id="bjson" type="button">Scarica il file dei dati (.json)</button>
+  <button class="btn" id="bcopy" type="button">Copia i dati</button></div>
+  <h2 style="margin-top:16px">Riprendi</h2>
+  <p class="hint">Per continuare su un altro dispositivo o dopo aver azzerato: carica un file esportato.</p>
+  <input type="file" id="ifile" accept=".json,application/json">
+  <h2 style="margin-top:16px">Azzera</h2>
+  <button class="btn warn" id="breset" type="button">Cancella tutte le annotazioni</button>`;
+  m.appendChild(s);
+  $('bjson').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='gruppi_'+(S.classe||'classe').replace(/\W+/g,'')+'_'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
+  $('bcopy').onclick=()=>{const t=JSON.stringify(S);
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Dati copiati'),()=>toast('Copia non riuscita: usa «Scarica»'));};
+  $('ifile').onchange=e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result); if(d.versione!==1) throw 0;
+      conferma('Sostituire i dati di questo dispositivo con quelli del file?','Sostituisci',()=>{S=d;salva();render();toast('Dati caricati');});}
+      catch(x){toast('File non valido');}}; r.readAsText(f);};
+  $('breset').onclick=()=>conferma('Cancellare tutte le annotazioni da questo dispositivo? Esporta prima i dati.','Cancella',()=>{S=vuoto();salva();render();});
+}
+render();
+</script>
+</body>
+</html>
