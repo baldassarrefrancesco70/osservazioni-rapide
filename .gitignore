@@ -1,3 +1,3 @@
 *.csv
-osservazioni_copia_*.json
+*.json
 .DS_Store

@@ -119,6 +119,80 @@ table.leg { font-size: 14px; margin-bottom: 8px; }
 table.leg td, table.leg th { padding: 6px 8px; text-align: left; vertical-align: top; }
 table.leg th { position: static; }
 table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+
+/* registro degli eventi e quadro (secondo periodo) */
+:root { --g1: #257de0; --g2: #f47230; --g3: #00b894; --g1-bg: #e3eefb; --g2-bg: #fde8dc; --g3-bg: #d9f4ed; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --g1: #338ced; --g2: #e76624; --g3: #00a888; --g1-bg: #16283d; --g2-bg: #3a2216; --g3-bg: #12322b; }
+}
+:root[data-theme="dark"] { --g1: #338ced; --g2: #e76624; --g3: #00a888; --g1-bg: #16283d; --g2-bg: #3a2216; --g3-bg: #12322b; }
+.reg { display: grid; gap: 14px; }
+@media (min-width: 1000px) { .reg { grid-template-columns: 1fr 1fr; align-items: start; } }
+.numeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.num { position: relative; min-height: 64px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.num b { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.num .nm { font-size: 11px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.num .oggi { position: absolute; top: 4px; right: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.num.da-oss { border: 2px dashed var(--muted); }
+.num.sel { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.num.sel .nm, .num.sel .oggi { color: var(--panel); }
+.pannello { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.pannello.spento .eti { opacity: .35; pointer-events: none; }
+.pannello h3 { margin: 0 0 8px; font-size: 16px; }
+.gr { margin-bottom: 10px; }
+.gr-tit { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.gr-btn { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.eti { min-height: 60px; border-radius: 10px; border: 2px solid transparent; font-size: 16px; font-weight: 600; cursor: pointer; padding: 6px 10px;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; color: var(--ink); text-align: center; }
+.g1 .eti { background: var(--g1-bg); border-color: var(--g1); } .g1 .sw, .sw.g1 { background: var(--g1); }
+.g2 .eti { background: var(--g2-bg); border-color: var(--g2); } .g2 .sw, .sw.g2 { background: var(--g2); }
+.g3 .eti { background: var(--g3-bg); border-color: var(--g3); } .g3 .sw, .sw.g3 { background: var(--g3); }
+.esiti { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; margin: 6px 0 10px; }
+.esiti .eti { min-height: 60px; }
+.esiti .annulla-esito { min-height: 60px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); padding: 0 12px; cursor: pointer; }
+.ultimo { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 8px); z-index: 4; background: var(--panel); border: 1px solid var(--accent);
+  border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.ultimo .tx { flex: 1; min-width: 180px; }
+.ultimo textarea { flex-basis: 100%; min-height: 60px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); }
+.lista-ev { list-style: none; margin: 0; padding: 0; }
+.lista-ev li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 15px; }
+.lista-ev li:first-child { border-top: 0; }
+.lista-ev .quando { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 92px; }
+.lista-ev .nota { flex-basis: 100%; color: var(--muted); font-size: 14px; padding-left: 102px; }
+.lista-ev .az { margin-left: auto; display: flex; gap: 6px; }
+.lista-ev .az button { min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 14px; }
+.lista-ev .az button.pericolo { color: var(--danger); border-color: var(--danger); }
+.lista-ev textarea { flex-basis: 100%; min-height: 56px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); }
+.filtri { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.filtri label { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.filtri input, .filtri select { height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; background: var(--bg); }
+.filtri input[type=number] { width: 72px; }
+.filtri label.ck { flex-direction: row; align-items: center; height: 40px; gap: 6px; color: var(--ink); font-size: 14px; }
+.legenda-g { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+.legenda-g span { display: inline-flex; align-items: center; gap: 6px; }
+table.quadro { font-size: 14px; }
+table.quadro td, table.quadro th { padding: 6px 6px; }
+table.quadro th { position: static; text-align: left; }
+table.quadro td.num-c { text-align: right; font-variant-numeric: tabular-nums; width: 44px; }
+table.quadro tr.riga-st { cursor: pointer; }
+table.quadro td.bar-c { width: 46%; }
+.barra { display: flex; gap: 2px; height: 18px; align-items: stretch; }
+.barra i { display: block; height: 100%; min-width: 3px; }
+.barra i:last-child { border-radius: 0 4px 4px 0; }
+.barra i.g1 { background: var(--g1); } .barra i.g2 { background: var(--g2); } .barra i.g3 { background: var(--g3); }
+.andamento { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; padding: 8px 2px 2px; min-height: 170px; }
+.col-and { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 44px; flex: 1; }
+.col-and .pila { display: flex; flex-direction: column-reverse; gap: 2px; width: 26px; height: 120px; justify-content: flex-start; }
+.col-and .pila i { display: block; width: 100%; }
+.col-and .pila i:last-child { border-radius: 4px 4px 0 0; }
+.col-and .pila i.g1 { background: var(--g1); } .col-and .pila i.g2 { background: var(--g2); } .col-and .pila i.g3 { background: var(--g3); }
+.col-and .tot { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.col-and .et { font-size: 11px; color: var(--muted); white-space: nowrap; }
+table.conti { font-size: 14px; }
+table.conti th { position: static; text-align: left; }
+table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) {
   .due { grid-template-columns: 1fr; }
   header { padding-left: 8px; padding-right: 8px; }
@@ -136,12 +210,10 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
 <body>
 <header id="testata">
   <select id="sel-classe" aria-label="Classe"></select>
-  <button class="freccia" id="prec" aria-label="Giorno precedente">‹</button>
-  <input type="date" id="sel-data" aria-label="Data">
-  <button class="freccia" id="succ" aria-label="Giorno successivo">›</button>
   <span class="spazio"></span>
   <nav>
-    <button data-vista="griglia" aria-pressed="true">Griglia</button>
+    <button data-vista="registro" aria-pressed="true">Registro</button>
+    <button data-vista="quadro" aria-pressed="false">Quadro</button>
     <button data-vista="attivita" aria-pressed="false">Attività</button>
     <button data-vista="classi" aria-pressed="false">Classi</button>
     <button data-vista="esporta" aria-pressed="false">Esporta</button>
@@ -152,7 +224,9 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
 <main>
   <div id="avvisi"></div>
 
-  <div id="v-griglia"></div>
+  <div id="v-registro"></div>
+
+  <div id="v-quadro" hidden></div>
 
   <div id="v-attivita" hidden></div>
 
@@ -180,9 +254,16 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
 
   <div id="v-esporta" hidden>
     <section class="scheda">
-      <h2>Esporta per il foglio</h2>
-      <p class="info">Osservazioni rapide della griglia. Il file contiene classe, data, numero, segni e annotazioni, non i nomi. Importalo nel foglio della classe con Valutazione › Importa dall'iPad. Puoi esportare quante volte vuoi: le righe già importate vengono aggiornate, non duplicate. Le sessioni di attività si esportano dalla scheda Attività.</p>
+      <h2>Registro degli eventi</h2>
+      <p class="info">Un file CSV con tutte le registrazioni della classe, dalla prima all'ultima: numero di elenco, non nomi. Ogni esportazione è completa, quindi per l'analisi basta tenere l'ultima. Lo schema delle colonne è descritto nel README del repository. Le sessioni di attività si esportano dalla scheda Attività.</p>
       <div id="lista-esporta"></div>
+      <div class="bottoni"><button class="btn" id="exp-tutte">Esporta il registro di tutte le classi</button></div>
+    </section>
+    <section class="scheda">
+      <h2>Archivio del primo trimestre</h2>
+      <p class="info">Le osservazioni della vecchia griglia +/− (PAR, IMP, COL, USO), conservate così come sono: non si modificano più e non si convertono nel nuovo registro. Il CSV ha lo stesso formato di prima e si importa ancora nei fogli di classe.</p>
+      <div id="lista-archivio"></div>
+      <div id="vista-archivio"></div>
     </section>
     <section class="scheda">
       <h2>Copia di sicurezza</h2>
@@ -209,7 +290,6 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
                  ['COL', 'Collab.', 'Collaborazione'], ['USO', 'Uso risc.', 'Uso dei riscontri']];
   var S = { classi: {}, rec: {}, esportato: {}, attiva: '', criteri: null, scelte: null, ultimaScelta: null, sessioni: {} };
   var memoriaOk = true;
-  var notaAperta = null;
   var modifica = null;
 
   function $(id) { return document.getElementById(id); }
@@ -225,6 +305,7 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
       if (t) { var o = JSON.parse(t); S.classi = o.classi || {}; S.rec = o.rec || {}; S.esportato = o.esportato || {}; S.attiva = o.attiva || '';
         S.criteri = o.criteri || null; S.scelte = o.scelte || null; S.ultimaScelta = o.ultimaScelta || null; S.sessioni = o.sessioni || {}; }
     } catch (e) { memoriaOk = false; }
+    caricaEventi();
   }
   function salva() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); memoriaOk = true; }
@@ -240,13 +321,15 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
     if (!memoriaOk) h += '<div class="avviso">La memoria del dispositivo non è disponibile: quello che inserisci non viene salvato. Esci dalla navigazione privata o controlla le impostazioni di Safari.</div>';
     if (!standalone()) h += '<div class="avviso">Aggiungi questa pagina alla schermata Home (Condividi › Aggiungi a Home) e usala da lì, <b>prima</b> di inserire le classi: aperta da Safari, i dati possono essere cancellati dopo alcuni giorni di inattività, e l\'app sulla Home ha una memoria separata da quella di Safari.</div>';
     var c = S.attiva;
-    if (c && contaRecord(c) > 0) {
-      var ult = S.esportato[c] || 0;
-      var ultMod = ultimaModifica(c);
-      if (ultMod > ult && Date.now() - (ult || ultMod) > 7 * 864e5) {
-        h += '<div class="avviso">Osservazioni di ' + esc(c) + ' non esportate da più di una settimana.<button data-vai="esporta">Esporta</button></div>';
+    if (c) {
+      var ult = E.esportato[c] || 0, ultMod = 0, primo = 0;
+      E.eventi.forEach(function (e) { if (e.c === c) { ultMod = Math.max(ultMod, e.m || e.ts); if (!primo || e.ts < primo) primo = e.ts; } });
+      if (ultMod > ult && Date.now() - (ult || primo) > 7 * 864e5) {
+        h += '<div class="avviso">Registro di ' + esc(c) + ' non esportato da più di una settimana: fai anche la copia di sicurezza.<button data-vai="esporta">Esporta</button></div>';
       }
     }
+    var mem = usoMemoria();
+    if (mem !== null && mem > 3500 * 1024) h += '<div class="avviso">La memoria del dispositivo per questa pagina è quasi piena (circa ' + Math.round(mem / 1024) + ' KB). Fai subito la copia di sicurezza: il registro va archiviato.</div>';
     $('avvisi').innerHTML = h;
   }
 
@@ -258,83 +341,15 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
     });
     return n;
   }
-  function ultimaModifica(c) {
-    var m = 0;
-    Object.keys(S.rec).forEach(function (k) { if (k.split('|')[0] === c) m = Math.max(m, S.rec[k].t || 0); });
-    return m;
-  }
   function pieno(r) { return !!(r && (r.PAR || r.IMP || r.COL || r.USO || (r.nota && r.nota.trim()))); }
 
-  /* ---------------- vista griglia */
+  /* ---------------- selettore della classe */
 
   function renderSelettori() {
     var nomi = Object.keys(S.classi).sort();
     if (!S.classi[S.attiva]) S.attiva = nomi[0] || '';
     $('sel-classe').innerHTML = nomi.length ? nomi.map(function (n) { return '<option' + (n === S.attiva ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') : '<option>—</option>';
-    if (!$('sel-data').value) $('sel-data').value = oggi();
   }
-
-  function renderGriglia() {
-    var c = S.attiva, d = $('sel-data').value || oggi();
-    var box = $('v-griglia');
-    if (!c) { box.innerHTML = '<div class="vuoto">Nessuna classe sul dispositivo.<br><br><button class="btn primario" data-vai="classi">Aggiungi una classe</button></div>'; return; }
-    var st = S.classi[c].studenti;
-    var h = '<p class="info">' + esc(c) + ' · ' + dataIt(d) + ' · ' + contaRecord(c, d) + ' studenti con osservazioni. Tocca per passare da vuoto a + a − e di nuovo a vuoto.</p>';
-    h += '<table><thead><tr><th></th><th class="nome">Studente</th>';
-    ASPETTI.forEach(function (a) { h += '<th title="' + a[2] + '">' + a[1] + '</th>'; });
-    h += '<th>Nota</th></tr></thead><tbody>';
-    st.forEach(function (s) {
-      var k = c + '|' + d + '|' + s.n, r = S.rec[k] || {};
-      var aperta = notaAperta === k;
-      h += '<tr data-k="' + esc(k) + '"' + (aperta ? ' class="attiva"' : '') + '><td class="n">' + s.n + '</td><td class="nome" data-nota="1">' + esc(s.nome) + '</td>';
-      ASPETTI.forEach(function (a) {
-        var v = r[a[0]] || '';
-        h += '<td class="c"><button data-a="' + a[0] + '" class="' + (v === '+' ? 'piu' : v === '-' ? 'meno' : '') + '" aria-label="' + a[2] + ' ' + esc(s.nome) + ': ' + (v === '+' ? 'più' : v === '-' ? 'meno' : 'vuoto') + '">' + (v === '+' ? '+' : v === '-' ? '−' : '') + '</button></td>';
-      });
-      h += '<td class="c"><button class="nb' + (r.nota && r.nota.trim() ? ' ha' : '') + '" data-nota="1" aria-label="Nota per ' + esc(s.nome) + '">✎</button></td></tr>';
-      if (aperta) {
-        h += '<tr class="riga-nota"><td colspan="7"><textarea data-k="' + esc(k) + '" placeholder="Nota breve. Niente nomi di compagni, né riferimenti a famiglia o salute.">' + esc(r.nota || '') + '</textarea></td></tr>';
-      }
-    });
-    h += '</tbody></table>';
-    box.innerHTML = h;
-    if (notaAperta) { var ta = box.querySelector('textarea'); if (ta) ta.focus(); }
-  }
-
-  function aggiornaRecord(k, campo, valore) {
-    var r = S.rec[k] || { PAR: '', IMP: '', COL: '', USO: '', nota: '' };
-    r[campo] = valore; r.t = Date.now();
-    S.rec[k] = r;
-    salva();
-  }
-
-  $('v-griglia').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-a],[data-nota]');
-    if (!b) return;
-    var tr = b.closest('tr'); var k = tr && tr.getAttribute('data-k');
-    if (!k) return;
-    if (b.hasAttribute('data-a')) {
-      var a = b.getAttribute('data-a');
-      var v = (S.rec[k] || {})[a] || '';
-      var nuovo = v === '' ? '+' : v === '+' ? '-' : '';
-      aggiornaRecord(k, a, nuovo);
-      b.className = nuovo === '+' ? 'piu' : nuovo === '-' ? 'meno' : '';
-      b.textContent = nuovo === '+' ? '+' : nuovo === '-' ? '−' : '';
-      var info = $('v-griglia').querySelector('.info');
-      if (info) info.innerHTML = info.innerHTML.replace(/ · \d+ studenti con/, ' · ' + contaRecord(S.attiva, $('sel-data').value) + ' studenti con');
-    } else {
-      notaAperta = notaAperta === k ? null : k;
-      renderGriglia();
-    }
-  });
-  $('v-griglia').addEventListener('input', function (ev) {
-    var ta = ev.target;
-    if (ta.tagName !== 'TEXTAREA') return;
-    var k = ta.getAttribute('data-k');
-    aggiornaRecord(k, 'nota', ta.value);
-    var bt = $('v-griglia').querySelector('tr[data-k="' + CSS.escape(k) + '"] .nb');
-    if (bt) bt.classList.toggle('ha', !!ta.value.trim());
-  });
 
   /* ---------------- vista classi */
 
@@ -358,7 +373,7 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
   function renderClassi() {
     var nomi = Object.keys(S.classi).sort();
     $('lista-classi').innerHTML = nomi.length ? nomi.map(function (c) {
-      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + S.classi[c].studenti.length + ' studenti · ' + contaRecord(c) + ' osservazioni</span>' +
+      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + S.classi[c].studenti.length + ' studenti · ' + eventiClasse(c).length + ' registrazioni · ' + contaRecord(c) + ' righe del trimestre</span>' +
         '<button class="btn" data-mod="' + esc(c) + '">Modifica elenco</button><button class="btn pericolo" data-del="' + esc(c) + '">Elimina</button></div>';
     }).join('') : '<p class="info">Nessuna classe.</p>';
     $('titolo-form').textContent = modifica ? 'Modifica ' + modifica : 'Nuova classe';
@@ -391,13 +406,13 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
       modifica = m.getAttribute('data-mod');
       $('f-nome').value = modifica;
       $('f-elenco').value = S.classi[modifica].studenti.map(function (s) { return s.n + '\t' + s.nome; }).join('\n');
-      $('f-msg').textContent = 'Attenzione: le osservazioni restano legate al numero, non al nome.';
+      $('f-msg').textContent = 'Attenzione: registrazioni e osservazioni restano legate al numero, non al nome.';
       renderClassi();
       window.scrollTo(0, 0);
     } else if (d) {
       var c = d.getAttribute('data-del');
       if (confermaDel !== c) {
-        confermaDel = c; d.textContent = 'Tocca di nuovo: elimina ' + c + ', osservazioni e sessioni';
+        confermaDel = c; d.textContent = 'Tocca di nuovo: elimina ' + c + ', registro, archivio e sessioni';
         clearTimeout(timerDel); timerDel = setTimeout(function () { confermaDel = null; renderClassi(); }, 5000);
         return;
       }
@@ -405,6 +420,7 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
       Object.keys(S.rec).forEach(function (k) { if (k.split('|')[0] === c) delete S.rec[k]; });
       Object.keys(S.sessioni).forEach(function (id) { if (S.sessioni[id].classe === c) delete S.sessioni[id]; });
       delete S.esportato[c];
+      E.eventi = E.eventi.filter(function (e) { return e.c !== c; }); delete E.esportato[c]; salvaEventi();
       confermaDel = null; salva(); renderSelettori(); renderClassi(); mostraAvvisi();
     }
   });
@@ -445,34 +461,76 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
 
+  var archivioVisto = null;
+
+  function dataOra(ts) { return new Date(ts).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); }
+
   function renderEsporta() {
     var nomi = Object.keys(S.classi).sort();
     $('lista-esporta').innerHTML = nomi.length ? nomi.map(function (c) {
-      var ult = S.esportato[c];
-      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + contaRecord(c) + ' osservazioni · ' +
-        (ult ? 'ultima esportazione ' + new Date(ult).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }) : 'mai esportata') + '</span>' +
-        '<button class="btn primario" data-exp="' + esc(c) + '">Esporta CSV</button></div>';
+      var ult = E.esportato[c];
+      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + eventiClasse(c).length + ' registrazioni · ' +
+        (ult ? 'ultima esportazione ' + dataOra(ult) : 'mai esportato') + '</span>' +
+        '<button class="btn primario" data-exp-ev="' + esc(c) + '">Esporta CSV</button></div>';
     }).join('') : '<p class="info">Nessuna classe.</p>';
+    var conArchivio = {};
+    Object.keys(S.rec).forEach(function (k) { if (pieno(S.rec[k])) conArchivio[k.split('|')[0]] = true; });
+    var cl = Object.keys(conArchivio).sort();
+    $('lista-archivio').innerHTML = cl.length ? cl.map(function (c) {
+      var ult = S.esportato[c];
+      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + contaRecord(c) + ' righe · ' +
+        (ult ? 'ultima esportazione ' + dataOra(ult) : 'mai esportata') + '</span>' +
+        '<button class="btn" data-vedi-arch="' + esc(c) + '">' + (archivioVisto === c ? 'Nascondi' : 'Mostra') + '</button>' +
+        '<button class="btn" data-exp="' + esc(c) + '">Esporta CSV dell\'archivio</button></div>';
+    }).join('') : '<p class="info">Nessuna osservazione del trimestre sul dispositivo.</p>';
+    var va = $('vista-archivio');
+    if (archivioVisto && conArchivio[archivioVisto]) {
+      var keys = Object.keys(S.rec).filter(function (k) { return k.split('|')[0] === archivioVisto && pieno(S.rec[k]); }).sort(function (x, y) {
+        var px = x.split('|'), py = y.split('|');
+        return px[1] < py[1] ? -1 : px[1] > py[1] ? 1 : Number(px[2]) - Number(py[2]);
+      });
+      va.innerHTML = '<table class="quadro" style="margin-top:10px"><thead><tr><th>Data</th><th>N</th>' + ASPETTI.map(function (x) { return '<th>' + x[0] + '</th>'; }).join('') + '<th>Nota</th></tr></thead><tbody>' +
+        keys.map(function (k) {
+          var pz = k.split('|'), rr = S.rec[k];
+          return '<tr><td>' + dataIt(pz[1]) + '</td><td class="num-c">' + esc(pz[2]) + '</td>' + ASPETTI.map(function (x) { var v = rr[x[0]] || ''; return '<td>' + (v === '-' ? '−' : esc(v)) + '</td>'; }).join('') + '<td>' + esc(rr.nota || '') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else va.innerHTML = '';
     var st = $('stato-memoria');
-    st.textContent = standalone() ? 'Stai usando l\'app dalla schermata Home.' : 'Stai usando la pagina da Safari: aggiungila alla schermata Home.';
+    var u = usoMemoria();
+    st.textContent = (standalone() ? 'Stai usando l\'app dalla schermata Home.' : 'Stai usando la pagina da Safari: aggiungila alla schermata Home.') +
+      (u !== null ? ' Memoria usata: circa ' + Math.round(u / 1024) + ' KB su circa 5000 disponibili.' : '');
     if (navigator.storage && navigator.storage.persisted) {
       navigator.storage.persisted().then(function (p) { if (p) st.textContent += ' Memoria persistente concessa.'; });
     }
   }
 
-  $('lista-esporta').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-exp]');
+  $('v-esporta').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-exp],[data-exp-ev],[data-vedi-arch],#exp-tutte');
     if (!b) return;
-    var c = b.getAttribute('data-exp');
-    condividi('osservazioni_' + c + '_' + oggi() + '.csv', csvClasse(c), 'text/csv').then(function (ok) {
-      if (ok) { S.esportato[c] = Date.now(); salva(); renderEsporta(); mostraAvvisi(); }
-    });
+    if (b.id === 'exp-tutte') {
+      condividi('eventi_tutte_' + oggi() + '.csv', csvEventi(null), 'text/csv').then(function (ok) {
+        if (ok) { Object.keys(S.classi).forEach(function (c) { E.esportato[c] = Date.now(); }); salvaEventi(); renderEsporta(); mostraAvvisi(); }
+      });
+    } else if (b.hasAttribute('data-exp-ev')) {
+      var c1 = b.getAttribute('data-exp-ev');
+      condividi('eventi_' + c1 + '_' + oggi() + '.csv', csvEventi(c1), 'text/csv').then(function (ok) {
+        if (ok) { E.esportato[c1] = Date.now(); salvaEventi(); renderEsporta(); mostraAvvisi(); }
+      });
+    } else if (b.hasAttribute('data-vedi-arch')) {
+      var c2 = b.getAttribute('data-vedi-arch');
+      archivioVisto = archivioVisto === c2 ? null : c2; renderEsporta();
+    } else {
+      var c = b.getAttribute('data-exp');
+      condividi('osservazioni_' + c + '_' + oggi() + '.csv', csvClasse(c), 'text/csv').then(function (ok) {
+        if (ok) { S.esportato[c] = Date.now(); salva(); renderEsporta(); }
+      });
+    }
   });
 
   $('backup').addEventListener('click', function () {
     catalogo();
-    var dati = JSON.stringify({ tipo: 'osservazioni-rapide', versione: 2, creato: new Date().toISOString(), classi: S.classi, rec: S.rec, esportato: S.esportato,
-      criteri: S.criteri, scelte: S.scelte, ultimaScelta: S.ultimaScelta, sessioni: S.sessioni }, null, 1);
+    var dati = JSON.stringify({ tipo: 'osservazioni-rapide', versione: 3, creato: new Date().toISOString(), classi: S.classi, rec: S.rec, esportato: S.esportato,
+      criteri: S.criteri, scelte: S.scelte, ultimaScelta: S.ultimaScelta, sessioni: S.sessioni, registro: E }, null, 1);
     condividi('osservazioni_copia_' + oggi() + '.json', dati, 'application/json').then(function (ok) {
       if (ok) $('b-msg').textContent = 'Copia creata. Tienila sul Mac, non in una cartella condivisa.';
     });
@@ -501,13 +559,425 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
           var nuovo = o.sessioni[id], vecchio = S.sessioni[id];
           if (!vecchio || (nuovo.t || 0) > (vecchio.t || 0)) { S.sessioni[id] = nuovo; ses++; }
         });
+        var reg = 0;
+        if (o.registro && o.registro.versione === 1) {
+          Object.keys(o.registro.eliminati || {}).forEach(function (id) { E.eliminati[id] = o.registro.eliminati[id]; });
+          E.eventi = E.eventi.filter(function (e) { return !E.eliminati[e.id]; });
+          var perId = {};
+          E.eventi.forEach(function (e, i) { perId[e.id] = i; });
+          (o.registro.eventi || []).forEach(function (e) {
+            if (E.eliminati[e.id]) return;
+            if (perId.hasOwnProperty(e.id)) {
+              if ((e.m || 0) > (E.eventi[perId[e.id]].m || 0)) { E.eventi[perId[e.id]] = e; reg++; }
+            } else { E.eventi.push(e); perId[e.id] = E.eventi.length - 1; reg++; }
+          });
+          E.eventi.sort(function (x, y) { return x.ts - y.ts; });
+          Object.keys(o.registro.esportato || {}).forEach(function (c) { E.esportato[c] = Math.max(E.esportato[c] || 0, o.registro.esportato[c]); });
+          salvaEventi();
+        }
         salva(); renderSelettori(); renderEsporta(); mostraAvvisi();
-        $('b-msg').textContent = 'Ripristino fatto: ' + agg + ' osservazioni e ' + ses + ' sessioni aggiunte o aggiornate. Quelle più recenti già sul dispositivo sono state mantenute.';
+        $('b-msg').textContent = 'Ripristino fatto: ' + reg + ' registrazioni, ' + agg + ' righe dell\'archivio e ' + ses + ' sessioni aggiunte o aggiornate. Quelle più recenti già sul dispositivo sono state mantenute.';
       } catch (e) { $('b-msg').textContent = 'File non valido: ' + e.message + '.'; }
     };
     r.readAsText(f);
     this.value = '';
   });
+
+
+  /* ================================================================
+     REGISTRO DEGLI EVENTI (secondo periodo)
+     ================================================================ */
+
+  // ELENCO DELLE ETICHETTE: è l'unico punto da modificare.
+  // - Gli "id" (di gruppi, etichette ed esiti) finiscono nel CSV: non cambiarli mai.
+  // - Per rinominare un'etichetta cambia solo "nome".
+  // - Per togliere un'etichetta dai pulsanti senza perdere lo storico metti "attiva: false".
+  // - Per aggiungerne una, aggiungi una riga con un id nuovo, in minuscolo e senza spazi.
+  // - "colore" è 1, 2 o 3 (blu, arancio, verde acqua: tre colori leggibili anche da chi non distingue rosso e verde).
+  var REGISTRO = {
+    gruppi: [
+      { id: 'DIS', nome: 'Distrazione o disturbo', colore: 2, etichette: [
+        { id: 'distrazione', nome: 'Distrazione' },
+        { id: 'disturbo', nome: 'Disturbo' }
+      ] },
+      { id: 'SOL', nome: 'Partecipazione su sollecitazione', colore: 1, etichette: [
+        { id: 'domanda_diretta', nome: 'Domanda diretta', conEsito: true },
+        { id: 'richiesta_chiarimento', nome: 'Richiesta di chiarimento' }
+      ] },
+      { id: 'ATT', nome: 'Partecipazione attiva', colore: 3, etichette: [
+        { id: 'collegamento', nome: 'Collegamento' },
+        { id: 'proposta', nome: 'Proposta' },
+        { id: 'studio_a_casa', nome: 'Presuppone studio o riflessione a casa' },
+        { id: 'correzione_errore', nome: 'Corregge un errore commesso in precedenza' }
+      ] }
+    ],
+    esiti: [
+      { id: 'adeguata', nome: 'Adeguata' },
+      { id: 'parziale', nome: 'Parziale' },
+      { id: 'non_data', nome: 'Non data' }
+    ]
+  };
+  var DAL_PREDEFINITO = '2027-01-07';
+
+  var GRU = {}, ETI = {}, ESI = {};
+  REGISTRO.gruppi.forEach(function (g) {
+    GRU[g.id] = g;
+    g.etichette.forEach(function (e) { ETI[e.id] = { id: e.id, nome: e.nome, gruppo: g.id, conEsito: !!e.conEsito, attiva: e.attiva !== false }; });
+  });
+  REGISTRO.esiti.forEach(function (x) { ESI[x.id] = x; });
+  function nomeEti(id) { return ETI[id] ? ETI[id].nome : id; }
+  function nomeEsito(id) { return ESI[id] ? ESI[id].nome : id; }
+  function coloreGr(id) { return GRU[id] ? 'g' + GRU[id].colore : ''; }
+
+  var KEY_EV = 'osservazioni-rapide-eventi-v1';
+  var E = { versione: 1, eventi: [], eliminati: {}, esportato: {}, imp: { dal: DAL_PREDEFINITO, al: '', giorni: 7, nomi: false, passo: 'settimane' } };
+
+  function caricaEventi() {
+    try {
+      var t = localStorage.getItem(KEY_EV);
+      if (!t) return;
+      var o = JSON.parse(t);
+      if (!o || o.versione !== 1) return;
+      E.eventi = o.eventi || []; E.eliminati = o.eliminati || {}; E.esportato = o.esportato || {};
+      Object.keys(o.imp || {}).forEach(function (k) { E.imp[k] = o.imp[k]; });
+    } catch (e) { memoriaOk = false; }
+  }
+  function salvaEventi() {
+    try { localStorage.setItem(KEY_EV, JSON.stringify(E)); memoriaOk = true; return true; }
+    catch (e) { memoriaOk = false; mostraAvvisi(); return false; }
+  }
+
+  function due(x) { return ('0' + x).slice(-2); }
+  function oraDi(ts) { var d = new Date(ts); return due(d.getHours()) + ':' + due(d.getMinutes()); }
+  function giornoDi(ts) { return iso(new Date(ts)); }
+  function ggmm(ts) { var d = new Date(ts); return due(d.getDate()) + '/' + due(d.getMonth() + 1); }
+  function isoLocale(ts) {
+    var d = new Date(ts), off = -d.getTimezoneOffset(), s = off >= 0 ? '+' : '-';
+    off = Math.abs(off);
+    return iso(d) + 'T' + due(d.getHours()) + ':' + due(d.getMinutes()) + ':' + due(d.getSeconds()) + s + due(Math.floor(off / 60)) + ':' + due(off % 60);
+  }
+  function inizioGiorno(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).getTime(); }
+  function nuovoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function eventiClasse(c) { return E.eventi.filter(function (e) { return e.c === c; }); }
+  function nomeStud(c, n) {
+    var s = ((S.classi[c] || {}).studenti || []).filter(function (x) { return x.n === n; })[0];
+    return s ? s.nome : '';
+  }
+  function ultimoPerStudente(c) {
+    var u = {};
+    E.eventi.forEach(function (e) { if (e.c === c && (!u[e.n] || e.ts > u[e.n])) u[e.n] = e.ts; });
+    return u;
+  }
+  function giorniDa(ts) { return Math.floor((inizioGiorno(oggi()) - inizioGiorno(giornoDi(ts))) / 864e5); }
+
+  /* ---------------- vista registro (in classe) */
+
+  var R = { sel: null, attesa: null, ultimo: null, notaUltimo: false, msg: '' };
+
+  function ultimoEvento(c) {
+    var u = R.ultimo && E.eventi.filter(function (e) { return e.id === R.ultimo && e.c === c; })[0];
+    if (u) return u;
+    var oggiS = oggi(), best = null;
+    E.eventi.forEach(function (e) { if (e.c === c && giornoDi(e.ts) === oggiS && (!best || e.ts > best.ts)) best = e; });
+    return best;
+  }
+
+  function renderRegistro() {
+    var c = S.attiva, box = $('v-registro');
+    if (!c || !S.classi[c]) { box.innerHTML = '<div class="vuoto">Nessuna classe sul dispositivo.<br><br><button class="btn primario" data-vai="classi">Aggiungi una classe</button></div>'; return; }
+    var st = S.classi[c].studenti, oggiS = oggi(), perOggi = {}, nOggi = 0;
+    E.eventi.forEach(function (e) { if (e.c === c && giornoDi(e.ts) === oggiS) { perOggi[e.n] = (perOggi[e.n] || 0) + 1; nOggi++; } });
+    var ult = ultimoPerStudente(c), soglia = Number(E.imp.giorni) || 7;
+    var h = '<p class="info">' + esc(c) + ' · oggi ' + nOggi + ' registrazioni. Tocca il numero, poi l\'etichetta. Bordo tratteggiato: nessuna registrazione da più di ' + soglia + ' giorni.</p>';
+    h += '<div class="reg"><div><div class="numeri">';
+    st.forEach(function (s) {
+      var daOss = !ult[s.n] || giorniDa(ult[s.n]) > soglia;
+      h += '<button class="num' + (R.sel === s.n ? ' sel' : '') + (daOss ? ' da-oss' : '') + '" data-num="' + s.n + '" aria-label="Studente ' + s.n + '">' +
+        (perOggi[s.n] ? '<span class="oggi">' + perOggi[s.n] + '</span>' : '') + '<b>' + s.n + '</b>' +
+        (E.imp.nomi ? '<span class="nm">' + esc(s.nome) + '</span>' : '') + '</button>';
+    });
+    h += '</div></div>';
+    h += '<div class="pannello' + (R.sel === null ? ' spento' : '') + '"><h3>' + (R.sel === null ? 'Scegli prima lo studente' : 'Studente ' + R.sel + (E.imp.nomi ? ' · ' + esc(nomeStud(c, R.sel)) : '') + ': scegli l\'etichetta') + '</h3>';
+    REGISTRO.gruppi.forEach(function (g) {
+      var vis = g.etichette.filter(function (e) { return e.attiva !== false; });
+      if (!vis.length) return;
+      h += '<div class="gr g' + g.colore + '"><div class="gr-tit"><span class="sw"></span>' + esc(g.nome) + '</div>';
+      var inAttesa = R.attesa && ETI[R.attesa] && ETI[R.attesa].gruppo === g.id;
+      if (inAttesa) {
+        h += '<div class="esiti"><span style="grid-column:1/-1;font-size:14px">' + esc(nomeEti(R.attesa)) + ' allo studente ' + R.sel + ': esito?</span>' +
+          REGISTRO.esiti.map(function (x) { return '<button class="eti" data-esito="' + esc(x.id) + '">' + esc(x.nome) + '</button>'; }).join('') +
+          '<button class="annulla-esito" data-az-r="annulla-esito">Annulla</button></div>';
+      }
+      h += '<div class="gr-btn">' + vis.map(function (e) {
+        return '<button class="eti" data-eti="' + esc(e.id) + '">' + esc(e.nome) + '</button>';
+      }).join('') + '</div></div>';
+    });
+    h += '</div></div>';
+    var u = ultimoEvento(c);
+    if (u) {
+      h += '<div class="ultimo" style="margin-top:14px"><span class="tx">Ultima: <b>' + u.n + '</b> · ' + esc(nomeEti(u.e)) + (u.x ? ' · ' + esc(nomeEsito(u.x)) : '') + ' · ' + oraDi(u.ts) + (u.nota ? ' · ✎' : '') + '</span>' +
+        '<button class="btn" data-az-r="nota">' + (R.notaUltimo ? 'Chiudi nota' : 'Nota') + '</button>' +
+        '<button class="btn pericolo" data-az-r="annulla">Annulla questa registrazione</button>' +
+        (R.notaUltimo ? '<textarea data-nota-ev="' + esc(u.id) + '" placeholder="Nota breve su ciò che è accaduto. Niente nomi di compagni, né riferimenti a famiglia o salute.">' + esc(u.nota || '') + '</textarea>' : '') + '</div>';
+    }
+    if (R.msg) h += '<p class="info" style="margin-top:8px">' + esc(R.msg) + '</p>';
+    var recenti = E.eventi.filter(function (e) { return e.c === c && giornoDi(e.ts) === oggiS; }).sort(function (a, b) { return b.ts - a.ts; }).slice(0, 8);
+    if (recenti.length) {
+      h += '<section class="scheda" style="margin-top:14px"><h2>Oggi, le ultime</h2><ul class="lista-ev">' + recenti.map(function (e) {
+        return '<li><span class="quando">' + oraDi(e.ts) + '</span><span class="sw ' + coloreGr(e.g) + '"></span><b>' + e.n + '</b> ' + esc(nomeEti(e.e)) + (e.x ? ' · ' + esc(nomeEsito(e.x)) : '') + (e.nota ? ' · ✎' : '') + '</li>';
+      }).join('') + '</ul><p class="info" style="margin-top:6px">Per correggere o eliminare una registrazione più vecchia: Quadro › tocca lo studente.</p></section>';
+    }
+    box.innerHTML = h;
+    if (R.notaUltimo) { var ta = box.querySelector('textarea[data-nota-ev]'); if (ta) ta.focus(); }
+  }
+
+  function registra(eid, xid) {
+    var et = ETI[eid];
+    if (!et || R.sel === null) return;
+    var ora = Date.now();
+    var ev = { id: nuovoId(), ts: ora, c: S.attiva, n: R.sel, g: et.gruppo, e: eid, x: xid || '', nota: '', m: ora };
+    E.eventi.push(ev);
+    if (!salvaEventi()) { E.eventi.pop(); R.msg = 'Registrazione NON salvata: la memoria del dispositivo non è disponibile o è piena. Esporta subito i dati.'; renderRegistro(); return; }
+    R.ultimo = ev.id; R.sel = null; R.attesa = null; R.notaUltimo = false; R.msg = '';
+    renderRegistro();
+  }
+
+  function eliminaEvento(id) {
+    var i = -1;
+    E.eventi.forEach(function (e, k) { if (e.id === id) i = k; });
+    if (i < 0) return null;
+    var ev = E.eventi.splice(i, 1)[0];
+    E.eliminati[id] = Date.now();
+    salvaEventi();
+    return ev;
+  }
+
+  $('v-registro').addEventListener('click', function (ev) {
+    var t = ev.target, el;
+    if ((el = t.closest('[data-num]'))) {
+      var n = Number(el.getAttribute('data-num'));
+      R.sel = R.sel === n ? null : n; R.attesa = null; R.msg = '';
+      renderRegistro(); return;
+    }
+    if ((el = t.closest('[data-eti]'))) {
+      var eid = el.getAttribute('data-eti');
+      if (ETI[eid] && ETI[eid].conEsito) { R.attesa = eid; renderRegistro(); return; }
+      registra(eid, ''); return;
+    }
+    if ((el = t.closest('[data-esito]'))) { registra(R.attesa, el.getAttribute('data-esito')); return; }
+    if ((el = t.closest('[data-az-r]'))) {
+      var az = el.getAttribute('data-az-r');
+      if (az === 'annulla-esito') { R.attesa = null; renderRegistro(); }
+      else if (az === 'nota') { R.notaUltimo = !R.notaUltimo; renderRegistro(); }
+      else if (az === 'annulla') {
+        var u = ultimoEvento(S.attiva);
+        if (u) { eliminaEvento(u.id); R.msg = 'Annullata: ' + u.n + ' · ' + nomeEti(u.e) + ' delle ' + oraDi(u.ts) + '.'; }
+        R.ultimo = null; R.notaUltimo = false; renderRegistro();
+      }
+    }
+  });
+  function salvaNota(id, testo) {
+    var e = E.eventi.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    e.nota = testo; e.m = Date.now(); salvaEventi();
+  }
+  $('v-registro').addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.hasAttribute('data-nota-ev')) salvaNota(t.getAttribute('data-nota-ev'), t.value);
+  });
+
+  /* ---------------- vista quadro */
+
+  var Q = { stud: null, filtro: '', confDel: null, notaEv: null };
+
+  function periodo() {
+    var dal = E.imp.dal || DAL_PREDEFINITO, al = E.imp.al || oggi();
+    return { dal: dal, al: al, da: inizioGiorno(dal), a: inizioGiorno(al) + 864e5 - 1 };
+  }
+  function nelPeriodo(c, n) {
+    var p = periodo();
+    return E.eventi.filter(function (e) { return e.c === c && (n == null || e.n === n) && e.ts >= p.da && e.ts <= p.a; });
+  }
+  function contaGruppi(lista) {
+    var k = {};
+    REGISTRO.gruppi.forEach(function (g) { k[g.id] = 0; });
+    lista.forEach(function (e) { k[e.g] = (k[e.g] || 0) + 1; });
+    return k;
+  }
+  function barra(k, scala) {
+    var tot = 0; REGISTRO.gruppi.forEach(function (g) { tot += k[g.id] || 0; });
+    if (!tot) return '<div class="barra"></div>';
+    var w = Math.max(4, Math.round(100 * tot / (scala || tot)));
+    return '<div class="barra" style="width:' + w + '%">' + REGISTRO.gruppi.filter(function (g) { return k[g.id]; }).map(function (g) {
+      return '<i class="g' + g.colore + '" style="flex:' + k[g.id] + '" title="' + esc(g.nome) + ': ' + k[g.id] + '"></i>';
+    }).join('') + '</div>';
+  }
+  function legendaGruppi() {
+    return '<div class="legenda-g">' + REGISTRO.gruppi.map(function (g) { return '<span><span class="sw g' + g.colore + '"></span>' + esc(g.nome) + '</span>'; }).join('') + '</div>';
+  }
+
+  function secchi(passo, p) {
+    var out = [], d = new Date(inizioGiorno(p.dal)), fine = p.a;
+    if (passo === 'mesi') {
+      d = new Date(d.getFullYear(), d.getMonth(), 1);
+      while (d.getTime() <= fine && out.length < 24) {
+        var s = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+        out.push({ da: d.getTime(), a: s.getTime() - 1, et: d.toLocaleDateString('it-IT', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2) });
+        d = s;
+      }
+    } else {
+      var lun = (d.getDay() + 6) % 7;
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - lun);
+      while (d.getTime() <= fine && out.length < 60) {
+        var s2 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7);
+        var mostra = new Date(Math.max(d.getTime(), inizioGiorno(p.dal)));
+        out.push({ da: d.getTime(), a: s2.getTime() - 1, et: 'dal ' + due(mostra.getDate()) + '/' + due(mostra.getMonth() + 1) });
+        d = s2;
+      }
+    }
+    return out;
+  }
+  function htmlAndamento(lista) {
+    var p = periodo(), sec = secchi(E.imp.passo, p);
+    if (!sec.length) return '<p class="info">Periodo vuoto.</p>';
+    var cont = sec.map(function (s) { return contaGruppi(lista.filter(function (e) { return e.ts >= s.da && e.ts <= s.a; })); });
+    var tot = cont.map(function (k) { var t = 0; for (var g in k) t += k[g]; return t; });
+    var max = Math.max.apply(null, tot.concat([1]));
+    return '<div class="andamento">' + sec.map(function (s, i) {
+      var k = cont[i];
+      return '<div class="col-and" title="' + esc(s.et) + ': ' + REGISTRO.gruppi.map(function (g) { return g.nome + ' ' + k[g.id]; }).join(', ') + '">' +
+        '<span class="tot">' + (tot[i] || '') + '</span><div class="pila">' +
+        REGISTRO.gruppi.filter(function (g) { return k[g.id]; }).map(function (g) {
+          return '<i class="g' + g.colore + '" style="height:' + Math.max(3, Math.round(120 * k[g.id] / max)) + 'px"></i>';
+        }).join('') + '</div><span class="et">' + esc(s.et) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function htmlFiltri() {
+    return '<section class="scheda"><div class="filtri">' +
+      '<label>Dal<input type="date" data-imp="dal" value="' + esc(E.imp.dal || DAL_PREDEFINITO) + '"></label>' +
+      '<label>Al<input type="date" data-imp="al" value="' + esc(E.imp.al || '') + '" placeholder="oggi"></label>' +
+      '<label>Non osservati da più di<input type="number" min="1" max="90" data-imp="giorni" value="' + esc(E.imp.giorni) + '"></label>' +
+      '<label>Andamento per<select data-imp="passo">' + opz(['settimane', 'mesi'], E.imp.passo) + '</select></label>' +
+      '<label class="ck"><input type="checkbox" data-imp="nomi"' + (E.imp.nomi ? ' checked' : '') + '>Mostra i cognomi</label>' +
+      '</div><p class="info" style="margin-top:8px">Il quadro conta le registrazioni: non è un punteggio. «Al» vuoto vuol dire oggi. Prima di proiettare lo schermo, togli «Mostra i cognomi».</p></section>';
+  }
+
+  function renderQuadro() {
+    var c = S.attiva, box = $('v-quadro');
+    if (!c || !S.classi[c]) { box.innerHTML = '<div class="vuoto">Nessuna classe sul dispositivo.</div>'; return; }
+    if (Q.stud !== null) { box.innerHTML = htmlFiltri() + htmlStudente(c, Q.stud); return; }
+    var st = S.classi[c].studenti, p = periodo(), tutti = nelPeriodo(c, null);
+    var per = {}, scala = 1;
+    st.forEach(function (s) { per[s.n] = contaGruppi(tutti.filter(function (e) { return e.n === s.n; })); });
+    st.forEach(function (s) { var t = 0; for (var g in per[s.n]) t += per[s.n][g]; scala = Math.max(scala, t); });
+    var ult = ultimoPerStudente(c);
+    var h = htmlFiltri();
+    h += '<section class="scheda"><h2>' + esc(c) + ' · dal ' + dataIt(p.dal) + ' al ' + dataIt(p.al) + ' · ' + tutti.length + ' registrazioni</h2>' + legendaGruppi() +
+      '<table class="quadro"><thead><tr><th>N</th>' + (E.imp.nomi ? '<th>Studente</th>' : '') + '<th>Distribuzione</th>' +
+      REGISTRO.gruppi.map(function (g) { return '<th class="num-c" title="' + esc(g.nome) + '"><span class="sw g' + g.colore + '"></span></th>'; }).join('') +
+      '<th>Ultima</th></tr></thead><tbody>';
+    st.forEach(function (s) {
+      var k = per[s.n];
+      h += '<tr class="riga-st" data-st="' + s.n + '"><td class="num-c"><b>' + s.n + '</b></td>' + (E.imp.nomi ? '<td>' + esc(s.nome) + '</td>' : '') +
+        '<td class="bar-c">' + barra(k, scala) + '</td>' +
+        REGISTRO.gruppi.map(function (g) { return '<td class="num-c">' + (k[g.id] || '·') + '</td>'; }).join('') +
+        '<td>' + (ult[s.n] ? ggmm(ult[s.n]) : '—') + '</td></tr>';
+    });
+    h += '</tbody></table><p class="info" style="margin-top:8px">Tocca una riga per la cronologia dello studente. Le colonne colorate sono i tre gruppi, nell\'ordine della legenda.</p></section>';
+    var soglia = Number(E.imp.giorni) || 7;
+    var nonOss = st.map(function (s) { return { n: s.n, nome: s.nome, g: ult[s.n] ? giorniDa(ult[s.n]) : null }; })
+      .filter(function (x) { return x.g === null || x.g > soglia; })
+      .sort(function (a, b) { return (b.g === null ? 1e9 : b.g) - (a.g === null ? 1e9 : a.g); });
+    h += '<section class="scheda"><h2>Non osservati da più di ' + soglia + ' giorni (' + nonOss.length + ')</h2>' +
+      (nonOss.length ? '<ul class="lista-ev">' + nonOss.map(function (x) {
+        return '<li><b>' + x.n + '</b>' + (E.imp.nomi ? ' ' + esc(x.nome) : '') + '<span class="quando" style="margin-left:auto">' + (x.g === null ? 'mai' : 'da ' + x.g + ' giorni') + '</span></li>';
+      }).join('') + '</ul>' : '<p class="info">Nessuno.</p>') + '</section>';
+    h += '<section class="scheda"><h2>Andamento della classe per ' + esc(E.imp.passo) + '</h2>' + legendaGruppi() + htmlAndamento(tutti) + '</section>';
+    box.innerHTML = h;
+  }
+
+  function htmlStudente(c, n) {
+    var lista = nelPeriodo(c, n), p = periodo();
+    var h = '<section class="scheda"><div class="bottoni" style="margin-top:0"><button class="btn" data-az-q="indietro">‹ Classe ' + esc(c) + '</button></div>' +
+      '<h2 style="margin-top:10px">Studente ' + n + (E.imp.nomi ? ' · ' + esc(nomeStud(c, n)) : '') + ' · dal ' + dataIt(p.dal) + ' al ' + dataIt(p.al) + ' · ' + lista.length + ' registrazioni</h2>';
+    h += '<table class="conti"><tbody>';
+    REGISTRO.gruppi.forEach(function (g) {
+      var inG = lista.filter(function (e) { return e.g === g.id; });
+      h += '<tr><td colspan="2"><span class="sw g' + g.colore + '"></span> <b>' + esc(g.nome) + '</b></td><td class="num-c"><b>' + inG.length + '</b></td></tr>';
+      var ids = g.etichette.map(function (e) { return e.id; });
+      inG.forEach(function (e) { if (ids.indexOf(e.e) < 0) ids.push(e.e); });
+      ids.forEach(function (id) {
+        var q = inG.filter(function (e) { return e.e === id; });
+        if (!q.length && ETI[id] && !ETI[id].attiva) return;
+        var det = '';
+        if (ETI[id] && ETI[id].conEsito && q.length) {
+          det = ' (' + REGISTRO.esiti.map(function (x) { return x.nome.toLowerCase() + ' ' + q.filter(function (e) { return e.x === x.id; }).length; }).join(', ') + ')';
+        }
+        h += '<tr><td style="width:18px"></td><td>' + esc(nomeEti(id)) + esc(det) + '</td><td class="num-c">' + q.length + '</td></tr>';
+      });
+    });
+    h += '</tbody></table></section>';
+    h += '<section class="scheda"><h2>Andamento per ' + esc(E.imp.passo) + '</h2>' + legendaGruppi() + htmlAndamento(lista) + '</section>';
+    var fil = Q.filtro ? lista.filter(function (e) { return e.g === Q.filtro; }) : lista;
+    fil = fil.slice().sort(function (a, b) { return b.ts - a.ts; });
+    h += '<section class="scheda"><h2>Cronologia</h2><div class="chips"><button class="chip' + (!Q.filtro ? ' on' : '') + '" data-filtro="">Tutte</button>' +
+      REGISTRO.gruppi.map(function (g) { return '<button class="chip' + (Q.filtro === g.id ? ' on' : '') + '" data-filtro="' + g.id + '">' + esc(g.nome) + '</button>'; }).join('') + '</div>';
+    h += fil.length ? '<ul class="lista-ev">' + fil.map(function (e) {
+      return '<li><span class="quando">' + ggmm(e.ts) + ' ' + oraDi(e.ts) + '</span><span class="sw ' + coloreGr(e.g) + '"></span>' + esc(nomeEti(e.e)) + (e.x ? ' · ' + esc(nomeEsito(e.x)) : '') +
+        '<span class="az"><button data-nota-q="' + esc(e.id) + '">' + (Q.notaEv === e.id ? 'Chiudi' : 'Nota') + '</button><button class="pericolo" data-del-q="' + esc(e.id) + '">' + (Q.confDel === e.id ? 'Tocca di nuovo' : 'Elimina') + '</button></span>' +
+        (Q.notaEv === e.id ? '<textarea data-nota-ev="' + esc(e.id) + '" placeholder="Nota breve. Niente nomi di compagni, né riferimenti a famiglia o salute.">' + esc(e.nota || '') + '</textarea>'
+          : (e.nota ? '<span class="nota">' + esc(e.nota) + '</span>' : '')) + '</li>';
+    }).join('') + '</ul>' : '<p class="info">Nessuna registrazione nel periodo.</p>';
+    return h + '</section>';
+  }
+
+  $('v-quadro').addEventListener('click', function (ev) {
+    var t = ev.target, el;
+    if ((el = t.closest('[data-st]'))) { Q.stud = Number(el.getAttribute('data-st')); Q.filtro = ''; Q.confDel = null; Q.notaEv = null; renderQuadro(); window.scrollTo(0, 0); return; }
+    if ((el = t.closest('[data-az-q]'))) { Q.stud = null; Q.confDel = null; Q.notaEv = null; renderQuadro(); return; }
+    if ((el = t.closest('[data-filtro]'))) { Q.filtro = el.getAttribute('data-filtro'); renderQuadro(); return; }
+    if ((el = t.closest('[data-nota-q]'))) { var id = el.getAttribute('data-nota-q'); Q.notaEv = Q.notaEv === id ? null : id; renderQuadro(); var ta = $('v-quadro').querySelector('textarea'); if (ta) ta.focus(); return; }
+    if ((el = t.closest('[data-del-q]'))) {
+      var d = el.getAttribute('data-del-q');
+      if (Q.confDel !== d) { Q.confDel = d; renderQuadro(); return; }
+      eliminaEvento(d); Q.confDel = null; renderQuadro(); return;
+    }
+  });
+  $('v-quadro').addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.hasAttribute('data-nota-ev')) { salvaNota(t.getAttribute('data-nota-ev'), t.value); return; }
+  });
+  $('v-quadro').addEventListener('change', function (ev) {
+    var t = ev.target, k = t.getAttribute('data-imp');
+    if (!k) return;
+    if (k === 'nomi') E.imp.nomi = t.checked;
+    else if (k === 'giorni') E.imp.giorni = Math.max(1, Math.min(90, parseInt(t.value, 10) || 7));
+    else if (k === 'dal') E.imp.dal = t.value || DAL_PREDEFINITO;
+    else E.imp[k] = t.value;
+    salvaEventi(); renderQuadro();
+  });
+
+  /* ---------------- esportazione del registro */
+
+  var COLONNE_CSV = ['id', 'data', 'ora', 'classe', 'n', 'gruppo', 'etichetta', 'esito', 'nota', 'registrato_il', 'modificato_il'];
+
+  function csvEventi(c) {
+    var righe = [COLONNE_CSV.join(';')];
+    E.eventi.filter(function (e) { return !c || e.c === c; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (e) {
+      var d = new Date(e.ts);
+      righe.push([e.id, iso(d), due(d.getHours()) + ':' + due(d.getMinutes()) + ':' + due(d.getSeconds()), e.c, e.n, e.g, e.e, e.x || '',
+        (e.nota || '').replace(/\r?\n/g, ' '), isoLocale(e.ts), isoLocale(e.m || e.ts)].map(csvCampo).join(';'));
+    });
+    return righe.join('\r\n') + '\r\n';
+  }
+
+  function usoMemoria() {
+    var n = 0;
+    try { [KEY, KEY_EV].forEach(function (k) { n += (localStorage.getItem(k) || '').length; }); } catch (e) { return null; }
+    return n;
+  }
 
   /* ---------------- attività strutturate */
 
@@ -609,7 +1079,7 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
 
   function nuovaBozza() {
     var u = S.ultimaScelta;
-    A.bozza = { classe: S.attiva, data: $('sel-data').value || oggi(), titolo: '', tipo: u ? u.tipo : 'anche sommativa', presenza: u ? u.presenza : 'in classe', criteri: [], nomeScelta: '' };
+    A.bozza = { classe: S.attiva, data: oggi(), titolo: '', tipo: u ? u.tipo : 'anche sommativa', presenza: u ? u.presenza : 'in classe', criteri: [], nomeScelta: '' };
     A.msg = '';
   }
 
@@ -861,26 +1331,34 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
   function renderLegenda() {
     var h = '<section class="scheda"><h2>Dimensioni</h2><table class="leg"><thead><tr><th>Sigla</th><th>Filosofia</th><th>Storia</th></tr></thead><tbody>';
     SIGLE.forEach(function (k) { h += '<tr><td class="s">' + k + '</td><td>' + esc(DIM[k][0]) + '</td><td>' + esc(DIM[k][1]) + '</td></tr>'; });
-    h += '<tr><td class="s">DIS-…</td><td colspan="2">Disposizioni (PAR, IMP, COL, USO): solo nella griglia rapida e nei bilanci, mai nelle attività.</td></tr></tbody></table></section>';
+    h += '<tr><td class="s">DIS-…</td><td colspan="2">Disposizioni (partecipazione, impegno, collaborazione, uso dei riscontri): solo nei bilanci del foglio, mai nelle attività. In classe non si annotano: si desumono dalle etichette del registro.</td></tr></tbody></table></section>';
     h += '<section class="scheda"><h2>Livelli</h2><table class="leg"><thead><tr><th>Livello</th><th>Significato</th><th>Voto (§ 3.6)</th></tr></thead><tbody>' +
       '<tr><td class="s">D</td><td>Base non raggiunto</td><td>sotto 6</td></tr><tr><td class="s">C</td><td>Base</td><td>6</td></tr>' +
       '<tr><td class="s">B</td><td>Intermedio</td><td>7-8</td></tr><tr><td class="s">A</td><td>Avanzato</td><td>9-10</td></tr></tbody></table>' +
       '<p class="info">In classe il livello è facoltativo e resta modificabile nel foglio. Più criteri con la stessa sigla danno livelli distinti: nessuna media.</p></section>';
     h += '<section class="scheda"><h2>Regole</h2><p class="info">Un livello sui processi (PRO-) vale solo se l\'attività è in classe o c\'è una difesa orale. Entra nel giudizio solo ciò che ha ricevuto un riscontro copiato sul registro.</p>' +
-      '<h2 style="margin-top:12px">Griglia rapida</h2><p class="info">PAR partecipazione · IMP impegno · COL collaborazione · USO uso dei riscontri. Un segno per aspetto, studente e giorno: + oppure −.</p></section>';
+      '</section>';
+    h += '<section class="scheda"><h2>Registro in classe</h2><table class="leg"><thead><tr><th>Gruppo</th><th>Etichette</th></tr></thead><tbody>' +
+      REGISTRO.gruppi.map(function (g) {
+        return '<tr><td><span class="sw g' + g.colore + '"></span> ' + esc(g.nome) + '</td><td>' + g.etichette.filter(function (e) { return e.attiva !== false; }).map(function (e) {
+          return esc(e.nome) + (e.conEsito ? ' (esito: ' + REGISTRO.esiti.map(function (x) { return x.nome.toLowerCase(); }).join(', ') + ')' : '');
+        }).join('; ') + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="info">Gli indizi non sono misure: «presuppone studio a casa» dice chi interviene, non chi studia. Impegno e uso dei riscontri si leggono dalle etichette insieme alle altre evidenze; la collaborazione si osserva nelle attività di gruppo. La risposta non data è un esito della domanda diretta, non un segno negativo.</p></section>';
     $('v-legenda').innerHTML = h;
   }
 
   /* ---------------- navigazione */
 
-  var vista = 'griglia';
+  var vista = 'registro';
   function vai(v) {
     vista = v;
-    ['griglia', 'attivita', 'classi', 'esporta', 'legenda'].forEach(function (x) {
+    ['registro', 'quadro', 'attivita', 'classi', 'esporta', 'legenda'].forEach(function (x) {
       $('v-' + x).hidden = x !== v;
       document.querySelector('nav [data-vista="' + x + '"]').setAttribute('aria-pressed', String(x === v));
     });
-    if (v === 'griglia') renderGriglia();
+    if (v === 'registro') renderRegistro();
+    if (v === 'quadro') renderQuadro();
     if (v === 'classi') renderClassi();
     if (v === 'esporta') renderEsporta();
     if (v === 'attivita') renderAttivita();
@@ -893,26 +1371,29 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
   document.body.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-vai]'); if (b) vai(b.getAttribute('data-vai'));
   });
-  $('sel-classe').addEventListener('change', function () { S.attiva = this.value; notaAperta = null; salva(); vai('griglia'); });
-  $('sel-data').addEventListener('change', function () { notaAperta = null; if (vista === 'griglia') renderGriglia(); });
-  $('prec').addEventListener('click', function () { $('sel-data').value = spostaGiorno($('sel-data').value || oggi(), -1); notaAperta = null; vai('griglia'); });
-  $('succ').addEventListener('click', function () { $('sel-data').value = spostaGiorno($('sel-data').value || oggi(), 1); notaAperta = null; vai('griglia'); });
+  $('sel-classe').addEventListener('change', function () {
+    S.attiva = this.value; salva();
+    R.sel = null; R.attesa = null; R.ultimo = null; R.notaUltimo = false; R.msg = ''; Q.stud = null;
+    vai(vista === 'registro' || vista === 'quadro' ? vista : 'registro');
+  });
 
   function altezzaTestata() { document.documentElement.style.setProperty('--hh', $('testata').offsetHeight + 'px'); }
   window.addEventListener('resize', altezzaTestata);
 
-  // al ritorno sull'app dopo ore, riporta la data a oggi
+  // al ritorno sull'app in un altro giorno, aggiorna i conteggi di oggi
   var ultimoGiorno = oggi();
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && oggi() !== ultimoGiorno) {
-      ultimoGiorno = oggi(); $('sel-data').value = ultimoGiorno; notaAperta = null; if (vista === 'griglia') renderGriglia();
+      ultimoGiorno = oggi(); R.sel = null; R.attesa = null; R.ultimo = null; R.notaUltimo = false;
+      if (vista === 'registro') renderRegistro();
+      if (vista === 'quadro') renderQuadro();
     }
   });
 
   carica();
   renderSelettori();
   altezzaTestata();
-  vai('griglia');
+  vai('registro');
   if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function () {}); }
 })();
