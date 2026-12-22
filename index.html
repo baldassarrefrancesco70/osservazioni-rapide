@@ -149,6 +149,8 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
 .eti { min-height: 60px; border-radius: 10px; border: 2px solid transparent; font-size: 16px; font-weight: 600; cursor: pointer; padding: 6px 10px;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; color: var(--ink); text-align: center; }
 .g1 .eti { background: var(--g1-bg); border-color: var(--g1); } .g1 .sw, .sw.g1 { background: var(--g1); }
+.gn .eti { background: var(--bg); border: 2px dashed var(--muted); color: var(--ink); } .gn .sw, .sw.gn { background: var(--muted); }
+textarea.nota-libera { width: 100%; min-height: 90px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); }
 .g2 .eti { background: var(--g2-bg); border-color: var(--g2); } .g2 .sw, .sw.g2 { background: var(--g2); }
 .g3 .eti { background: var(--g3-bg); border-color: var(--g3); } .g3 .sw, .sw.g3 { background: var(--g3); }
 .esiti { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; margin: 6px 0 10px; }
@@ -261,11 +263,11 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
       <div id="lista-esporta"></div>
       <div class="bottoni"><button class="btn" id="exp-tutte">Esporta il registro di tutte le classi</button></div>
     </section>
-    <section class="scheda">
+    <section class="scheda" id="sez-archivio" hidden>
       <h2>Archivio del primo trimestre</h2>
-      <p class="info">Le osservazioni della vecchia griglia +/− (PAR, IMP, COL, USO), conservate così come sono: non si modificano più e non si convertono nel nuovo registro. Il CSV ha lo stesso formato di prima e si importa ancora nei fogli di classe.</p>
+      <p class="info">Le osservazioni della vecchia griglia +/− sono ancora sul dispositivo. Se le hai già esportate, eliminale: non servono più alla pagina. Se no, esportale prima.</p>
       <div id="lista-archivio"></div>
-      <div id="vista-archivio"></div>
+      <div class="bottoni"><button class="btn pericolo" id="elimina-archivio">Elimina l'archivio dal dispositivo</button></div>
     </section>
     <section class="scheda">
       <h2>Copia di sicurezza</h2>
@@ -375,7 +377,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
   function renderClassi() {
     var nomi = Object.keys(S.classi).sort();
     $('lista-classi').innerHTML = nomi.length ? nomi.map(function (c) {
-      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + S.classi[c].studenti.length + ' studenti · ' + eventiClasse(c).length + ' registrazioni · ' + contaRecord(c) + ' righe del trimestre</span>' +
+      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + S.classi[c].studenti.length + ' studenti · ' + eventiClasse(c).length + ' registrazioni' + (contaRecord(c) ? ' · ' + contaRecord(c) + ' righe del trimestre' : '') + '</span>' +
         '<button class="btn" data-mod="' + esc(c) + '">Modifica elenco</button><button class="btn pericolo" data-del="' + esc(c) + '">Elimina</button></div>';
     }).join('') : '<p class="info">Nessuna classe.</p>';
     $('titolo-form').textContent = modifica ? 'Modifica ' + modifica : 'Nuova classe';
@@ -414,7 +416,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     } else if (d) {
       var c = d.getAttribute('data-del');
       if (confermaDel !== c) {
-        confermaDel = c; d.textContent = 'Tocca di nuovo: elimina ' + c + ', registro, archivio e sessioni';
+        confermaDel = c; d.textContent = 'Tocca di nuovo: elimina ' + c + ', il suo registro e le sue sessioni';
         clearTimeout(timerDel); timerDel = setTimeout(function () { confermaDel = null; renderClassi(); }, 5000);
         return;
       }
@@ -463,7 +465,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
 
-  var archivioVisto = null;
+  var confermaArchivio = false;
 
   function dataOra(ts) { return new Date(ts).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); }
 
@@ -478,25 +480,12 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     var conArchivio = {};
     Object.keys(S.rec).forEach(function (k) { if (pieno(S.rec[k])) conArchivio[k.split('|')[0]] = true; });
     var cl = Object.keys(conArchivio).sort();
-    $('lista-archivio').innerHTML = cl.length ? cl.map(function (c) {
-      var ult = S.esportato[c];
-      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + contaRecord(c) + ' righe · ' +
-        (ult ? 'ultima esportazione ' + dataOra(ult) : 'mai esportata') + '</span>' +
-        '<button class="btn" data-vedi-arch="' + esc(c) + '">' + (archivioVisto === c ? 'Nascondi' : 'Mostra') + '</button>' +
+    $('sez-archivio').hidden = !Object.keys(S.rec).length;
+    $('lista-archivio').innerHTML = cl.map(function (c) {
+      return '<div class="riga-classe"><span class="nomecl">' + esc(c) + '</span><span class="det">' + contaRecord(c) + ' righe</span>' +
         '<button class="btn" data-exp="' + esc(c) + '">Esporta CSV dell\'archivio</button></div>';
-    }).join('') : '<p class="info">Nessuna osservazione del trimestre sul dispositivo.</p>';
-    var va = $('vista-archivio');
-    if (archivioVisto && conArchivio[archivioVisto]) {
-      var keys = Object.keys(S.rec).filter(function (k) { return k.split('|')[0] === archivioVisto && pieno(S.rec[k]); }).sort(function (x, y) {
-        var px = x.split('|'), py = y.split('|');
-        return px[1] < py[1] ? -1 : px[1] > py[1] ? 1 : Number(px[2]) - Number(py[2]);
-      });
-      va.innerHTML = '<table class="quadro" style="margin-top:10px"><thead><tr><th>Data</th><th>N</th>' + ASPETTI.map(function (x) { return '<th>' + x[0] + '</th>'; }).join('') + '<th>Nota</th></tr></thead><tbody>' +
-        keys.map(function (k) {
-          var pz = k.split('|'), rr = S.rec[k];
-          return '<tr><td>' + dataIt(pz[1]) + '</td><td class="num-c">' + esc(pz[2]) + '</td>' + ASPETTI.map(function (x) { var v = rr[x[0]] || ''; return '<td>' + (v === '-' ? '−' : esc(v)) + '</td>'; }).join('') + '<td>' + esc(rr.nota || '') + '</td></tr>';
-        }).join('') + '</tbody></table>';
-    } else va.innerHTML = '';
+    }).join('');
+    $('elimina-archivio').textContent = confermaArchivio ? 'Tocca di nuovo: elimina definitivamente l\'archivio' : 'Elimina l\'archivio dal dispositivo';
     var st = $('stato-memoria');
     var u = usoMemoria();
     st.textContent = (standalone() ? 'Stai usando l\'app dalla schermata Home.' : 'Stai usando la pagina da Safari: aggiungila alla schermata Home.') +
@@ -507,7 +496,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
   }
 
   $('v-esporta').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-exp],[data-exp-ev],[data-vedi-arch],#exp-tutte');
+    var b = ev.target.closest('[data-exp],[data-exp-ev],#exp-tutte,#elimina-archivio');
     if (!b) return;
     if (b.id === 'exp-tutte') {
       condividi('eventi_tutte_' + oggi() + '.csv', csvEventi(null), 'text/csv').then(function (ok) {
@@ -518,9 +507,9 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
       condividi('eventi_' + c1 + '_' + oggi() + '.csv', csvEventi(c1), 'text/csv').then(function (ok) {
         if (ok) { E.esportato[c1] = Date.now(); salvaEventi(); renderEsporta(); mostraAvvisi(); }
       });
-    } else if (b.hasAttribute('data-vedi-arch')) {
-      var c2 = b.getAttribute('data-vedi-arch');
-      archivioVisto = archivioVisto === c2 ? null : c2; renderEsporta();
+    } else if (b.id === 'elimina-archivio') {
+      if (!confermaArchivio) { confermaArchivio = true; renderEsporta(); setTimeout(function () { confermaArchivio = false; if (vista === 'esporta') renderEsporta(); }, 5000); return; }
+      S.rec = {}; S.esportato = {}; confermaArchivio = false; salva(); renderEsporta();
     } else {
       var c = b.getAttribute('data-exp');
       condividi('osservazioni_' + c + '_' + oggi() + '.csv', csvClasse(c), 'text/csv').then(function (ok) {
@@ -619,6 +608,9 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
       { id: 'non_data', nome: 'Non data' }
     ]
   };
+  // Nota libera: una registrazione con solo il testo, fuori dai tre gruppi.
+  // Nel CSV: gruppo NOTA, etichetta nota_libera. Nel quadro non entra nelle barre: ha una colonna a sé.
+  var NOTA_LIBERA = { gruppo: 'NOTA', id: 'nota_libera', nome: 'Nota libera' };
   var DAL_PREDEFINITO = '2027-01-07';
 
   var GRU = {}, ETI = {}, ESI = {};
@@ -627,9 +619,10 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     g.etichette.forEach(function (e) { ETI[e.id] = { id: e.id, nome: e.nome, gruppo: g.id, conEsito: !!e.conEsito, attiva: e.attiva !== false }; });
   });
   REGISTRO.esiti.forEach(function (x) { ESI[x.id] = x; });
+  ETI[NOTA_LIBERA.id] = { id: NOTA_LIBERA.id, nome: NOTA_LIBERA.nome, gruppo: NOTA_LIBERA.gruppo, conEsito: false, attiva: true };
   function nomeEti(id) { return ETI[id] ? ETI[id].nome : id; }
   function nomeEsito(id) { return ESI[id] ? ESI[id].nome : id; }
-  function coloreGr(id) { return GRU[id] ? 'g' + GRU[id].colore : ''; }
+  function coloreGr(id) { return GRU[id] ? 'g' + GRU[id].colore : (id === NOTA_LIBERA.gruppo ? 'gn' : ''); }
 
   var KEY_EV = 'osservazioni-rapide-eventi-v1';
   var E = { versione: 1, eventi: [], eliminati: {}, esportato: {}, imp: { dal: DAL_PREDEFINITO, al: '', giorni: 7, nomi: false, passo: 'settimane' } };
@@ -675,7 +668,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
 
   /* ---------------- vista registro (in classe) */
 
-  var R = { sel: null, attesa: null, ultimo: null, notaUltimo: false, msg: '' };
+  var R = { sel: null, attesa: null, ultimo: null, notaUltimo: false, scriviNota: false, msg: '' };
 
   function ultimoEvento(c) {
     var u = R.ultimo && E.eventi.filter(function (e) { return e.id === R.ultimo && e.c === c; })[0];
@@ -716,7 +709,14 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
         return '<button class="eti" data-eti="' + esc(e.id) + '">' + esc(e.nome) + '</button>';
       }).join('') + '</div></div>';
     });
-    h += '</div></div>';
+    h += '<div class="gr gn"><div class="gr-tit"><span class="sw gn"></span>Nota libera</div>';
+    if (R.scriviNota && R.sel !== null) {
+      h += '<textarea class="nota-libera" id="nota-libera" placeholder="Che cosa è accaduto, in breve. Niente nomi di compagni, né riferimenti a famiglia o salute.">' + esc(R.bozzaNota || '') + '</textarea>' +
+        '<div class="bottoni" style="margin-top:6px"><button class="btn primario" data-az-r="salva-nota">Salva la nota</button><button class="btn" data-az-r="annulla-nota">Annulla</button></div>';
+    } else {
+      h += '<div class="gr-btn"><button class="eti" data-az-r="scrivi-nota">Scrivi una nota…</button></div>';
+    }
+    h += '</div></div></div>';
     var u = ultimoEvento(c);
     if (u) {
       h += '<div class="ultimo" style="margin-top:14px"><span class="tx">Ultima: <b>' + u.n + '</b> · ' + esc(nomeEti(u.e)) + (u.x ? ' · ' + esc(nomeEsito(u.x)) : '') + ' · ' + oraDi(u.ts) + (u.nota ? ' · ✎' : '') + '</span>' +
@@ -735,14 +735,14 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     if (R.notaUltimo) { var ta = box.querySelector('textarea[data-nota-ev]'); if (ta) ta.focus(); }
   }
 
-  function registra(eid, xid) {
+  function registra(eid, xid, nota) {
     var et = ETI[eid];
     if (!et || R.sel === null) return;
     var ora = Date.now();
-    var ev = { id: nuovoId(), ts: ora, c: S.attiva, n: R.sel, g: et.gruppo, e: eid, x: xid || '', nota: '', m: ora };
+    var ev = { id: nuovoId(), ts: ora, c: S.attiva, n: R.sel, g: et.gruppo, e: eid, x: xid || '', nota: nota || '', m: ora };
     E.eventi.push(ev);
     if (!salvaEventi()) { E.eventi.pop(); R.msg = 'Registrazione NON salvata: la memoria del dispositivo non è disponibile o è piena. Esporta subito i dati.'; renderRegistro(); return; }
-    R.ultimo = ev.id; R.sel = null; R.attesa = null; R.notaUltimo = false; R.msg = '';
+    R.ultimo = ev.id; R.sel = null; R.attesa = null; R.notaUltimo = false; R.scriviNota = false; R.bozzaNota = ''; R.msg = '';
     renderRegistro();
   }
 
@@ -760,7 +760,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     var t = ev.target, el;
     if ((el = t.closest('[data-num]'))) {
       var n = Number(el.getAttribute('data-num'));
-      R.sel = R.sel === n ? null : n; R.attesa = null; R.msg = '';
+      R.sel = R.sel === n ? null : n; R.attesa = null; R.msg = ''; R.scriviNota = false; R.bozzaNota = '';
       renderRegistro(); return;
     }
     if ((el = t.closest('[data-eti]'))) {
@@ -772,6 +772,13 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     if ((el = t.closest('[data-az-r]'))) {
       var az = el.getAttribute('data-az-r');
       if (az === 'annulla-esito') { R.attesa = null; renderRegistro(); }
+      else if (az === 'scrivi-nota') { R.scriviNota = true; R.attesa = null; R.bozzaNota = ''; renderRegistro(); var tn = $('nota-libera'); if (tn) tn.focus(); }
+      else if (az === 'annulla-nota') { R.scriviNota = false; R.bozzaNota = ''; renderRegistro(); }
+      else if (az === 'salva-nota') {
+        var testo = ($('nota-libera') || {}).value || '';
+        if (!testo.trim()) { R.msg = 'La nota è vuota: scrivi qualcosa o annulla.'; renderRegistro(); return; }
+        registra(NOTA_LIBERA.id, '', testo.trim());
+      }
       else if (az === 'nota') { R.notaUltimo = !R.notaUltimo; renderRegistro(); }
       else if (az === 'annulla') {
         var u = ultimoEvento(S.attiva);
@@ -790,6 +797,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
   });
   $('v-registro').addEventListener('input', function (ev) {
     var t = ev.target;
+    if (t.id === 'nota-libera') { R.bozzaNota = t.value; return; }
     if (t.hasAttribute('data-nota-ev')) salvaNota(t.getAttribute('data-nota-ev'), t.value);
   });
 
@@ -808,7 +816,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
   function contaGruppi(lista) {
     var k = {};
     REGISTRO.gruppi.forEach(function (g) { k[g.id] = 0; });
-    lista.forEach(function (e) { k[e.g] = (k[e.g] || 0) + 1; });
+    lista.forEach(function (e) { if (GRU[e.g]) k[e.g]++; });
     return k;
   }
   function barra(k, scala) {
@@ -883,15 +891,16 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     h += '<section class="scheda"><h2>' + esc(c) + ' · dal ' + dataIt(p.dal) + ' al ' + dataIt(p.al) + ' · ' + tutti.length + ' registrazioni</h2>' + legendaGruppi() +
       '<table class="quadro"><thead><tr><th>N</th>' + (E.imp.nomi ? '<th>Studente</th>' : '') + '<th>Distribuzione</th>' +
       REGISTRO.gruppi.map(function (g) { return '<th class="num-c" title="' + esc(g.nome) + '"><span class="sw g' + g.colore + '"></span></th>'; }).join('') +
-      '<th>Ultima</th></tr></thead><tbody>';
+      '<th class="num-c" title="Note libere"><span class="sw gn"></span></th><th>Ultima</th></tr></thead><tbody>';
     st.forEach(function (s) {
       var k = per[s.n];
+      var nl = tutti.filter(function (e) { return e.n === s.n && e.g === NOTA_LIBERA.gruppo; }).length;
       h += '<tr class="riga-st" data-st="' + s.n + '"><td class="num-c"><b>' + s.n + '</b></td>' + (E.imp.nomi ? '<td>' + esc(s.nome) + '</td>' : '') +
         '<td class="bar-c">' + barra(k, scala) + '</td>' +
         REGISTRO.gruppi.map(function (g) { return '<td class="num-c">' + (k[g.id] || '·') + '</td>'; }).join('') +
-        '<td>' + (ult[s.n] ? ggmm(ult[s.n]) : '—') + '</td></tr>';
+        '<td class="num-c">' + (nl || '·') + '</td><td>' + (ult[s.n] ? ggmm(ult[s.n]) : '—') + '</td></tr>';
     });
-    h += '</tbody></table><p class="info" style="margin-top:8px">Tocca una riga per la cronologia dello studente. Le colonne colorate sono i tre gruppi, nell\'ordine della legenda.</p></section>';
+    h += '</tbody></table><p class="info" style="margin-top:8px">Tocca una riga per la cronologia dello studente. Le colonne colorate sono i tre gruppi, nell\'ordine della legenda; quella grigia sono le note libere, che non entrano nelle barre.</p></section>';
     var soglia = Number(E.imp.giorni) || 7;
     var nonOss = st.map(function (s) { return { n: s.n, nome: s.nome, g: ult[s.n] ? giorniDa(ult[s.n]) : null }; })
       .filter(function (x) { return x.g === null || x.g > soglia; })
@@ -924,12 +933,15 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
         h += '<tr><td style="width:18px"></td><td>' + esc(nomeEti(id)) + esc(det) + '</td><td class="num-c">' + q.length + '</td></tr>';
       });
     });
+    var nLib = lista.filter(function (e) { return e.g === NOTA_LIBERA.gruppo; }).length;
+    h += '<tr><td colspan="2"><span class="sw gn"></span> <b>Note libere</b></td><td class="num-c"><b>' + nLib + '</b></td></tr>';
     h += '</tbody></table></section>';
     h += '<section class="scheda"><h2>Andamento per ' + esc(E.imp.passo) + '</h2>' + legendaGruppi() + htmlAndamento(lista) + '</section>';
     var fil = Q.filtro ? lista.filter(function (e) { return e.g === Q.filtro; }) : lista;
     fil = fil.slice().sort(function (a, b) { return b.ts - a.ts; });
     h += '<section class="scheda"><h2>Cronologia</h2><div class="chips"><button class="chip' + (!Q.filtro ? ' on' : '') + '" data-filtro="">Tutte</button>' +
-      REGISTRO.gruppi.map(function (g) { return '<button class="chip' + (Q.filtro === g.id ? ' on' : '') + '" data-filtro="' + g.id + '">' + esc(g.nome) + '</button>'; }).join('') + '</div>';
+      REGISTRO.gruppi.map(function (g) { return '<button class="chip' + (Q.filtro === g.id ? ' on' : '') + '" data-filtro="' + g.id + '">' + esc(g.nome) + '</button>'; }).join('') +
+      '<button class="chip' + (Q.filtro === NOTA_LIBERA.gruppo ? ' on' : '') + '" data-filtro="' + NOTA_LIBERA.gruppo + '">Note libere</button></div>';
     h += fil.length ? '<ul class="lista-ev">' + fil.map(function (e) {
       return '<li><span class="quando">' + ggmm(e.ts) + ' ' + oraDi(e.ts) + '</span><span class="sw ' + coloreGr(e.g) + '"></span>' + esc(nomeEti(e.e)) + (e.x ? ' · ' + esc(nomeEsito(e.x)) : '') +
         '<span class="az"><button data-nota-q="' + esc(e.id) + '">' + (Q.notaEv === e.id ? 'Chiudi' : 'Nota') + '</button><button class="pericolo" data-del-q="' + esc(e.id) + '">' + (Q.confDel === e.id ? 'Tocca di nuovo' : 'Elimina') + '</button></span>' +
@@ -1349,7 +1361,7 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
         return '<tr><td><span class="sw g' + g.colore + '"></span> ' + esc(g.nome) + '</td><td>' + g.etichette.filter(function (e) { return e.attiva !== false; }).map(function (e) {
           return esc(e.nome) + (e.conEsito ? ' (esito: ' + REGISTRO.esiti.map(function (x) { return x.nome.toLowerCase(); }).join(', ') + ')' : '');
         }).join('; ') + '</td></tr>';
-      }).join('') + '</tbody></table>' +
+      }).join('') + '<tr><td><span class="sw gn"></span> Nota libera</td><td>Solo testo, fuori dai tre gruppi: non entra nelle barre del quadro.</td></tr></tbody></table>' +
       '<p class="info">Gli indizi non sono misure: «presuppone studio a casa» dice chi interviene, non chi studia. Impegno e uso dei riscontri si leggono dalle etichette insieme alle altre evidenze; la collaborazione si osserva nelle attività di gruppo. La risposta non data è un esito della domanda diretta, non un segno negativo.</p></section>';
     $('v-legenda').innerHTML = h;
   }

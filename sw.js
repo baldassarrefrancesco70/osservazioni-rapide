@@ -1,7 +1,7 @@
 // Aggiornamenti: con la rete si carica sempre la versione pubblicata; senza rete si usa la copia salvata.
 // I dati non passano da qui: stanno nella memoria del dispositivo.
-// Quando si modifica index.html, cambiare anche il nome della cache qui sotto (v5 → v6…).
-const CACHE = 'osservazioni-v5';
+// Quando si modifica index.html, cambiare anche il nome della cache qui sotto (v6 → v7…).
+const CACHE = 'osservazioni-v6';
 const FILE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

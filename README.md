@@ -7,7 +7,7 @@ Indirizzo: https://baldassarrefrancesco70.github.io/osservazioni-rapide/
 - **Registro** (dal secondo periodo, gennaio 2027): ogni tocco crea una registrazione con data e ora, classe, numero di elenco, gruppo, etichetta, esito (solo per la domanda diretta) e nota facoltativa.
 - **Quadro**: distribuzione per gruppo per ogni studente, cronologia per studente, andamento per settimane o mesi, non osservati da più di N giorni. Si calcola nella pagina, sui dati del dispositivo.
 - **Attività**: sessioni con criteri e livelli D-C-B-A facoltativi, esportate in JSON per i fogli di classe.
-- **Archivio del primo trimestre**: la vecchia griglia +/− (PAR, IMP, COL, USO), solo in lettura ed esportabile nel formato di prima.
+- **Nota libera**: una registrazione di solo testo per uno studente, fuori dai tre gruppi.
 
 ## Dove stanno i dati
 
@@ -17,7 +17,7 @@ Chiavi in `localStorage`:
 
 | Chiave | Contenuto |
 | --- | --- |
-| `osservazioni-rapide-v1` | classi ed elenchi, archivio della griglia del trimestre, sessioni di attività |
+| `osservazioni-rapide-v1` | classi ed elenchi (con i nomi), sessioni di attività; finché non lo elimini da Esporta, l'archivio della griglia del primo trimestre |
 | `osservazioni-rapide-eventi-v1` | registro degli eventi, eventi eliminati, impostazioni del quadro |
 
 Le due chiavi sono separate di proposito: il registro cresce ogni giorno e si salva da solo, senza riscrivere il resto. Il limite di Safari è di circa 5 MB per indirizzo; la pagina mostra la memoria usata in Esporta e avvisa oltre 3,5 MB.
@@ -42,14 +42,14 @@ File `eventi_<classe>_<data>.csv` (oppure `eventi_tutte_<data>.csv`). UTF-8 senz
 | `ora` | `HH:MM:SS` | ora locale |
 | `classe` | testo | nome della classe sul dispositivo (es. `4A FIL`) |
 | `n` | intero | numero di elenco |
-| `gruppo` | codice | `DIS` distrazione o disturbo · `SOL` partecipazione su sollecitazione · `ATT` partecipazione attiva |
-| `etichetta` | codice | `distrazione`, `disturbo`, `domanda_diretta`, `richiesta_chiarimento`, `collegamento`, `proposta`, `studio_a_casa`, `correzione_errore` |
+| `gruppo` | codice | `DIS` distrazione o disturbo · `SOL` partecipazione su sollecitazione · `ATT` partecipazione attiva · `NOTA` nota libera |
+| `etichetta` | codice | `distrazione`, `disturbo`, `domanda_diretta`, `richiesta_chiarimento`, `collegamento`, `proposta`, `studio_a_casa`, `correzione_errore`, `nota_libera` |
 | `esito` | codice o vuoto | solo per `domanda_diretta`: `adeguata`, `parziale`, `non_data` |
-| `nota` | testo o vuoto | nota facoltativa, a capo sostituiti da spazi |
+| `nota` | testo o vuoto | nota facoltativa, a capo sostituiti da spazi; sempre presente per `nota_libera` |
 | `registrato_il` | ISO 8601 | istante della registrazione, con fuso (es. `2027-01-12T10:42:05+01:00`) |
 | `modificato_il` | ISO 8601 | ultima modifica (nota); uguale a `registrato_il` se mai modificata |
 
-Il gruppo è quello dell'etichetta **al momento della registrazione**. Nuove colonne, se mai serviranno, si aggiungeranno solo in fondo.
+Il gruppo è quello dell'etichetta **al momento della registrazione**. Nel quadro le note libere (`NOTA`) non entrano nelle distribuzioni per gruppo. Nuove colonne, se mai serviranno, si aggiungeranno solo in fondo.
 
 Lettura in Python:
 
@@ -62,7 +62,7 @@ df["registrato_il"] = pd.to_datetime(df["registrato_il"])
 
 ## CSV dell'archivio del trimestre
 
-Formato invariato: `id;classe;data;n;PAR;IMP;COL;USO;nota`, con `+`, `-` o vuoto nelle colonne degli aspetti.
+Formato `id;classe;data;n;PAR;IMP;COL;USO;nota`, con `+`, `-` o vuoto nelle colonne degli aspetti. Esportabile da Esporta finché l'archivio è sul dispositivo; dopo l'eliminazione resta solo nei file già esportati.
 
 ## Copia di sicurezza
 
@@ -73,11 +73,12 @@ Esporta › Salva copia di sicurezza: un file JSON con tutto (classi con i nomi,
 A ogni modifica di `index.html` (o di un altro file della pagina) cambia il nome della cache in `sw.js`:
 
 ```js
-const CACHE = 'osservazioni-v5';   // → 'osservazioni-v6', …
+const CACHE = 'osservazioni-v6';   // → 'osservazioni-v7', …
 ```
 
 ## Cronologia
 
+- v6: nota libera; eliminazione dell'archivio del trimestre dal dispositivo.
 - v5: interruttore dei cognomi anche nel Registro.
 - v4 (gennaio 2027): registro a eventi e quadro al posto della griglia; archivio del trimestre.
 - v3: aggiornamenti immediati con la rete.
