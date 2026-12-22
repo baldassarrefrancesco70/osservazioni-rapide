@@ -73,11 +73,12 @@ Esporta › Salva copia di sicurezza: un file JSON con tutto (classi con i nomi,
 A ogni modifica di `index.html` (o di un altro file della pagina) cambia il nome della cache in `sw.js`:
 
 ```js
-const CACHE = 'osservazioni-v4';   // → 'osservazioni-v5', …
+const CACHE = 'osservazioni-v5';   // → 'osservazioni-v6', …
 ```
 
 ## Cronologia
 
+- v5: interruttore dei cognomi anche nel Registro.
 - v4 (gennaio 2027): registro a eventi e quadro al posto della griglia; archivio del trimestre.
 - v3: aggiornamenti immediati con la rete.
 - v2: modalità Attività e Legenda.

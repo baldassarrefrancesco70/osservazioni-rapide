@@ -134,6 +134,8 @@ table.leg td.s { font-family: ui-monospace, Menlo, monospace; white-space: nowra
 .num b { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .num .nm { font-size: 11px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .num .oggi { position: absolute; top: 4px; right: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.numeri.con-nomi { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
+.numeri.con-nomi .num .nm { white-space: normal; text-align: center; line-height: 1.2; font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .num.da-oss { border: 2px dashed var(--muted); }
 .num.sel { background: var(--accent); color: var(--panel); border-color: var(--accent); }
 .num.sel .nm, .num.sel .oggi { color: var(--panel); }
@@ -689,8 +691,9 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     var st = S.classi[c].studenti, oggiS = oggi(), perOggi = {}, nOggi = 0;
     E.eventi.forEach(function (e) { if (e.c === c && giornoDi(e.ts) === oggiS) { perOggi[e.n] = (perOggi[e.n] || 0) + 1; nOggi++; } });
     var ult = ultimoPerStudente(c), soglia = Number(E.imp.giorni) || 7;
-    var h = '<p class="info">' + esc(c) + ' · oggi ' + nOggi + ' registrazioni. Tocca il numero, poi l\'etichetta. Bordo tratteggiato: nessuna registrazione da più di ' + soglia + ' giorni.</p>';
-    h += '<div class="reg"><div><div class="numeri">';
+    var h = '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 10px"><p class="info" style="margin:0;flex:1;min-width:240px">' + esc(c) + ' · oggi ' + nOggi + ' registrazioni. Tocca il numero, poi l\'etichetta. Bordo tratteggiato: nessuna registrazione da più di ' + soglia + ' giorni.</p>' +
+      '<label style="display:flex;align-items:center;gap:6px;font-size:14px;min-height:40px"><input type="checkbox" data-nomi-r' + (E.imp.nomi ? ' checked' : '') + ' style="width:20px;height:20px">Mostra i cognomi</label></div>';
+    h += '<div class="reg"><div><div class="numeri' + (E.imp.nomi ? ' con-nomi' : '') + '">';
     st.forEach(function (s) {
       var daOss = !ult[s.n] || giorniDa(ult[s.n]) > soglia;
       h += '<button class="num' + (R.sel === s.n ? ' sel' : '') + (daOss ? ' da-oss' : '') + '" data-num="' + s.n + '" aria-label="Studente ' + s.n + '">' +
@@ -782,6 +785,9 @@ table.conti td.num-c { text-align: right; font-variant-numeric: tabular-nums; }
     if (!e) return;
     e.nota = testo; e.m = Date.now(); salvaEventi();
   }
+  $('v-registro').addEventListener('change', function (ev) {
+    if (ev.target.hasAttribute('data-nomi-r')) { E.imp.nomi = ev.target.checked; salvaEventi(); renderRegistro(); }
+  });
   $('v-registro').addEventListener('input', function (ev) {
     var t = ev.target;
     if (t.hasAttribute('data-nota-ev')) salvaNota(t.getAttribute('data-nota-ev'), t.value);
